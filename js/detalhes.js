@@ -1,3 +1,5 @@
+const USAR_NOTAS_MAL = true;
+
 const params = new URLSearchParams(window.location.search);
 const id = Number(params.get("id"));
 let animeAtual = null;
@@ -5,8 +7,8 @@ let animeAtual = null;
 async function carregarDetalhes() {
     
     try {
-        const resposta = await fetch(`https://api.jikan.moe/v4/anime/${id}/full`);
-        const dados = await resposta.json();
+        if (!id) throw new Error("ID de anime inválido na URL");
+        const dados = await tenraiFetch(`/anime/${id}/full`);
         const anime = dados.data;
         animeAtual = anime;
 
@@ -14,8 +16,10 @@ async function carregarDetalhes() {
 
         document.querySelector("#titulo").textContent = anime.title;
         document.querySelector("#ano").textContent = anime.year ?? "---";
-        document.querySelector("#idade").textContent = anime.rating ?? "Sem classificação";
-        document.querySelector("#episodios").textContent = `${anime.episodes ?? "?"} eps`;
+        document.querySelector("#tipo-banner").textContent =
+            anime.type === "Movie" ? "Filme" : anime.type ?? "—";
+        document.querySelector("#episodios").
+        textContent = `${anime.episodes ?? "?"} eps`;
 
         ajustarTituloGrande();
 
@@ -33,23 +37,49 @@ async function carregarDetalhes() {
             }
         }
 
-        document.querySelector("#descricao").textContent = removerWritten(anime.synopsis);
-        document.querySelector("#nota").textContent = "0,0";
-        document.querySelector("#avaliacao").textContent = "0 / 10";
-        document.querySelector("#ppl-nota").textContent = "Based on 0 ratings";
+    document.querySelector("#descricao").textContent =
+    removerWritten(anime.synopsis);
 
-        document.querySelector(".destaques").style.backgroundImage = `
-            linear-gradient(
+const nota = USAR_NOTAS_MAL ? anime.score : 0;
+const quantidade = USAR_NOTAS_MAL ? anime.scored_by : 0;
+
+document.querySelector("#nota").textContent =
+    nota == null ? "—" : Number(nota).toLocaleString("pt-BR", {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 2
+    });
+
+document.querySelector("#avaliacao").textContent =
+    `${nota ?? "—"}`;
+
+document.querySelector("#ppl-nota").textContent =
+    `Based on ${Number(quantidade ?? 0).toLocaleString("en-US")} ratings`;
+
+        const destaque = document.querySelector(".destaques");
+
+        function atualizarBanner(banner) {
+            destaque.style.backgroundImage = banner
+            ? `linear-gradient(
                 to right,
                 rgba(0, 0, 0, 0.90),
                 rgba(0, 0, 0, 0.60),
                 rgba(0, 0, 0, 0.20)
-            ),
-            url("${anime.images.jpg.large_image_url}")
-        `;
+            ), url("${banner}")`
+            : `linear-gradient(to right, #0e0e0e, #292929)`;
+        }
+
+        atualizarBanner(anime.trailer?.images?.maximum_image_url);
+
+        buscarBannerPorAnime(anime)
+            .then((bannerTmdb) => {
+                if (bannerTmdb) atualizarBanner(bannerTmdb);
+            })
+            .catch((erro) => {
+                console.warn(`Erro no banner de ${anime.title}:`, erro);
+            });
 
         document.querySelector(".anime-img").innerHTML = `
-            <img src="${anime.images.jpg.large_image_url}" alt="${anime.title}">
+            <img src="${anime.images.jpg.large_image_url}" alt="${escaparHTML(anime.title)}">
         `;
 
         const generosArea = document.querySelector("#anime-generos");
@@ -121,33 +151,31 @@ let todosEpisodios = [];
 let paginaAtual = 1;
 
 const episodiosPorPagina = 10;
-const paginasJikanCache = {};
+const paginasTenraiCache = {};
 
-async function buscarEpisodiosJikan(paginaJikan) {
-    const resposta = await fetch(`https://api.jikan.moe/v4/anime/${id}/episodes?page=${paginaJikan}`);
-        const dados = await resposta.json();
+async function buscarEpisodiosTenrai(paginaTenrai) {
+    if (paginasTenraiCache[paginaTenrai]) return paginasTenraiCache[paginaTenrai];   // Cache da página
 
-        if (!resposta.ok) {
-            throw new Error(`Jikan error: ${resposta.status}`)
-        }
+    const dados = await tenraiFetch(`/anime/${id}/episodes?page=${paginaTenrai}`);
 
-        if (!dados.data) {
-            throw new Error("Jikan don´t retorned episodes");
-        }
+    if (!dados.data) {
+        throw new Error("Tenrai não retornou episódios");
+    }
 
-        return dados;
+    paginasTenraiCache[paginaTenrai] = dados;
+    return dados;
 }
 
 async function carregarEpisodios() {
     try {
-        const dados = await buscarEpisodiosJikan(1);
+        const dados = await buscarEpisodiosTenrai(1);
 
         todosEpisodios = dados.data.map((episodio) => {
             return {
                 numero: episodio.mal_id,
                 titulo: episodio.title || "No title",
-                media: 0,
-                avaliacoes: 0
+                media: USAR_NOTAS_MAL ? (episodio.score ?? null) : null,
+                avaliacoes: USAR_NOTAS_MAL ? null : 0
             };
         });
 
@@ -164,15 +192,15 @@ async function carregarEpisodios() {
 
 async function carregarPaginaAtual() {
     try {
-        const paginaJikan = Math.ceil(paginaAtual / 10);
-        const dados = await buscarEpisodiosJikan(paginaJikan);
+        const paginaTenrai = Math.ceil(paginaAtual / 10);
+        const dados = await buscarEpisodiosTenrai(paginaTenrai);
 
         todosEpisodios = dados.data.map((episodio) => {
             return {
                 numero: episodio.mal_id,
                 titulo: episodio.title || "No title",
-                media: 0,
-                avaliacoes: 0
+                media: USAR_NOTAS_MAL ? (episodio.score ?? null) : null,
+                avaliacoes: USAR_NOTAS_MAL ? null : 0
             };
         });
 
@@ -186,9 +214,9 @@ async function carregarPaginaAtual() {
 function mostrarEpisodios() {
     listaEps.innerHTML = "";
 
-    const paginaDentroDaJikan = (paginaAtual - 1) % 10;
+    const paginaDentroDaTenrai = (paginaAtual - 1) % 10;
 
-    const inicio = paginaDentroDaJikan * episodiosPorPagina;
+    const inicio = paginaDentroDaTenrai * episodiosPorPagina;
     const fim = inicio + episodiosPorPagina;
 
     const episodiosDaPagina = todosEpisodios.slice(inicio, fim);
@@ -197,9 +225,13 @@ function mostrarEpisodios() {
         listaEps.innerHTML += `
             <div class="eps-row">
                 <span class="ep-num">${episodio.numero}</span>
-                <span class="ep-title">${episodio.titulo}</span>
-                <span class="ep-media">-</span>
-                <span class="ep-ratings">0</span>
+                <span class="ep-title">${escaparHTML(episodio.titulo)}</span>
+                <span class="ep-media">
+                    ${episodio.media == null ? "-" : Number(episodio.media).toFixed(2)}
+                </span>
+                <span class="ep-ratings">
+                    ${episodio.avaliacoes ?? "-"}
+                </span>
                 <button data-episode="${episodio.numero}" class="botao-rate">Rate</button>
             </div>
         `;
@@ -207,7 +239,10 @@ function mostrarEpisodios() {
 
 const modal = document.querySelector(".avaliar");
 
-modal.addEventListener("click", (event) => {
+modal.onpointerdown = (event) => {
+
+    if (event.target !== modal) return;
+
 const rect = modal.getBoundingClientRect();
 
 const clicouFora =
@@ -217,56 +252,138 @@ const clicouFora =
     event.clientY > rect.bottom;
 
     if (clicouFora) {
-        modal.close();
-        document.body.style.overflow = "auto";
+        fecharModal();
     }
-});
+};
+
+function fecharModal() {
+    modal.classList.add("fechando");
+
+    modal.addEventListener("animationend", function terminar(event) {
+        if (event.target !== modal) return;
+
+        modal.removeEventListener("animationend", terminar);
+        modal.close();
+        modal.classList.remove("fechando");
+
+        document.documentElement.style.overflow = "";
+    });
+}
 
 document.querySelectorAll(".botao-rate").forEach(botao => {
-    botao.addEventListener("click", async () => {
+    botao.addEventListener("click", () => {
+        abrirEpisodio(Number(botao.dataset.episode));
+    });
+});
+
+async function abrirEpisodio(numeroEpisodio) {
         
-        const numeroEpisodio = botao.dataset.episode;
 
-        const resposta = await fetch (
-            `https://api.jikan.moe/v4/anime/${id}/episodes/${numeroEpisodio}`
-        );
-
-        const dados = await resposta.json();
+        let dados;
+        try {
+            dados = await tenraiFetch(`/anime/${id}/episodes/${numeroEpisodio}`);
+        } catch (erro) {
+            console.error("Failed to load episode", erro);
+            alert("Could not load this episode. Please try again in a few seconds.");
+            return;
+        }
         const episodio = dados.data;
 
-        const imagemAnime = document.querySelector(".anime-img img").src;
+        const dataLancamento = episodio.aired
+            ? new Date(episodio.aired).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year:"numeric"
+            })
+            : "Data indisponível";
 
-        const sinopseCurta = episodio.synopsis?.length > 370
-        ? episodio.synopsis.slice(0, 370) + "..."
-        : episodio.synopsis;
-    
-        const sinopseCompleta = episodio?.synopsis || "No description avaliable"
+        const duracao = episodio.duration
+            ? `${Math.round(episodio.duration / 60)} min`
+            : "Duração indisponível"
+
+        const imagemAnime = episodio.images?.jpg?.image_url || document.querySelector(".anime-img img").src;
+
+        const sinopseCompleta = episodio?.synopsis || "No description avaliable";
+
+        const limite = 150;
+        const trecho = sinopseCompleta.slice(0, limite);
+        const ultimoEspaco = trecho.lastIndexOf(" ");
+
+        const sinopseCurta = sinopseCompleta.length > limite
+            ? trecho.slice(0, ultimoEspaco > 0 ? ultimoEspaco : limite).trimEnd() + "..."
+            : sinopseCompleta;
 
     modal.innerHTML = `
 
     <img src="${imagemAnime}" alt="Imagem anime" id="imagem-modal">
-    <h2>${episodio.title}</h2>
-    <p id="ep-desc">${sinopseCurta}</p>
+    <h2 id="ep-title">${escaparHTML(episodio.title)}</h2>
+    <div class="ep-infos">
+    Episode ${episodio.mal_id} • ${dataLancamento} • ${duracao}
+    </div>
+
+    <div id="divider"></div>
+
+    <p id="ep-desc">
+    
+    <span id="ep-text">${sinopseCurta}</span>
 
     ${
-        sinopseCompleta.length > 370
+        sinopseCompleta.length > limite
         ? '<button id= "ver-mais" type="button">Read more</button>'
         :""
     }
+    </p>
 
     <div class="final-modal">
 
+        <button id="ep-anterior" type="button" ${numeroEpisodio <= 1 ? "disabled" : ""}>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left preview-icon"><path d="m15 18-6-6 6-6"/>
+        </svg>
+
+        Previous
+        </button>
+
+
         <form action="" class="form-rate">
         <label for="irate""></label>
-        <input type="number" name="rate" id="irate" min="0" max="10" step="0.1" required></input>
-        <button type="submit" id="send-rate">Rate Episode</button>
-        
-        </form>
-        <button id="fechar" type="button">Close</button>
-    </div>
 
+        <div class="rate-input">
+            <input type="number" name="rate" id="irate" min="0" max="10" step="0.1" required placeholder="?"></input>
+            <button type="submit" id="send-rate">Rate
+            Episode</button>
+        </div>
+    </form>
+
+        <button id="ep-proximo" type="button"
+            ${animeAtual?.episodes && numeroEpisodio >= Number(animeAtual.episodes) ? "disabled" : ""}>
+            Next
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right preview-icon"><path d="m9 18 6-6-6-6"/>
+            </svg>
+            
+        </button>
+
+
+        <button id="fechar" type="button" arial-label="Fechar modal">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>        
+        </button>
+    </div>
 `;
-const sinopse = document.getElementById("ep-desc");
+
+// Imagem do episódio atual
+const imagemModalAtual = modal.querySelector("#imagem-modal");
+buscarImagemEpisodioTmdb(animeAtual, episodio)
+    .then(url => {
+        if (!url || !imagemModalAtual.isConnected) return;
+        const imagem = new Image();
+        imagem.onload = () => {
+            if (imagemModalAtual.isConnected) imagemModalAtual.src = url;
+        };
+        imagem.src = url;
+    })
+    .catch(erro => console.warn("Não foi possível buscar a imagem do episódio:", erro));
+
+const sinopse = document.getElementById("ep-text");
 const btnVerMais = document.getElementById("ver-mais");
 
 if (btnVerMais) {
@@ -288,13 +405,22 @@ if (btnVerMais) {
 }
 
 document.getElementById("fechar").addEventListener("click", () =>{
-    modal.close();
-    document.body.style.overflow = "auto";
+    fecharModal();
 });
+
+document.getElementById("ep-anterior").addEventListener("click", () => {
+    abrirEpisodio(numeroEpisodio - 1);
+});
+
+document.getElementById("ep-proximo").addEventListener("click", () => {
+    abrirEpisodio(numeroEpisodio + 1);
+});
+
+    if (!modal.open) {
     modal.showModal();
-    document.body.style.overflow = "hidden";
-    });
-});
+    document.documentElement.style.overflow = "hidden";
+    };
+};
         inputPagina.value = paginaAtual;
 
         btnAnterior.disabled = paginaAtual === 1;
@@ -335,12 +461,10 @@ async function carregarParecidos(animeAtual) {
         .map(genero => genero.mal_id)
         .join(",");
 
-    const resposta = await fetch(`https://api.jikan.moe/v4/anime?genres=${generosIds}&order_by=score&sort=desc&limit=6`);
-
-    const dados = await resposta.json();
+    const dados = await tenraiFetch(`/anime?genres=${generosIds}&order_by=score&sort=desc&limit=6&sfw=true`);
 
      if (!dados.data) {
-            throw new Error("Jikan não retornou animes parecidos");
+            throw new Error("Tenrai não retornou animes parecidos");
         }
 
     const parecidos = dados.data.filter(anime => anime.mal_id !== animeAtual.mal_id);
@@ -360,10 +484,10 @@ function mostrarParecidos(animes) {
     animes.forEach(anime => {
         lista.innerHTML += `
             <div class="recommended-card" onclick="window.location.href='detalhes.html?id=${anime.mal_id}'">
-                <img id="card-anime" src="${anime.images.jpg.image_url}" alt="${anime.title}">
+                <img id="card-anime" src="${anime.images.jpg.image_url}" alt="${escaparHTML(anime.title)}">
 
                 <div class="recommended-info">
-                    <h3>${anime.title}</h3>
+                    <h3>${escaparHTML(anime.title)}</h3>
                     <p>${anime.year ?? "---"} ${anime.episodes ?? "?"} eps</p>
                 </div>
            </div>

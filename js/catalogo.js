@@ -2,6 +2,7 @@
 
 
 let paginaAtual = 1;
+let ultimaBusca = 0;   // Controle da busca atual
 
 const animesList = document.querySelector(".anime-list");
 const inputBusca = document.querySelector(".search-box input");
@@ -20,8 +21,9 @@ const txtPagina = document.querySelector("#numero-pagina");
 async function buscarAnimes(termo = "", pagina = 1) {
     animesList.innerHTML = "<p class='loading'>Carregando...</p>";
     paginaAtual = pagina;
+    const minhaBusca = ++ultimaBusca;
 
-    let url = `https://api.jikan.moe/v4/anime?limit=20&page=${pagina}&sfw`;
+    let url = `/anime?limit=20&page=${pagina}&sfw=false`;
 
     if (termo) {
         url += `&q=${encodeURIComponent(termo)}`;
@@ -35,36 +37,41 @@ async function buscarAnimes(termo = "", pagina = 1) {
 
     
     if (filtroOrdem.value !== "padrao") {
-        const [coluna, ordem] = filtroOrdem.value.split("-");
+
+        const valor = filtroOrdem.value;
+        const corte = valor.lastIndexOf("-");
+        const coluna = valor.slice(0, corte).replace(/-/g, "_");
+        const ordem = valor.slice(corte + 1);
         url += `&order_by=${coluna}&sort=${ordem}`;
     }
 
     try {
-        const response = await fetch(url);
-        const json = await response.json();
+        const json = await tenraiFetch(url);
+        if (minhaBusca !== ultimaBusca) return;
 
         mostrarAnimes(json.data);
-        configurarBotoes(json.pagination.has_next_page, termo);
+        configurarBotoes(json.pagination?.has_next_page, termo);
 
     } catch (error) {
+        if (minhaBusca !== ultimaBusca) return;
         console.error("Erro na API:", error);
-        animesList.innerHTML = "<p style='color:white; text-align: center;'>Failed to load anime</p>";
+        animesList.innerHTML = "<p style='color:white; text-align: center;'>Failed to load anime. Please try again in a few seconds.</p>";
     }
 }
 
 function mostrarAnimes(lista) {
     animesList.innerHTML = "";
     if (!lista || lista.length === 0) {
-        animesList.innerHTML = `<p class="No anime found"</p>`;
+        animesList.innerHTML = "<p style='color:white; text-align: center;'>No anime found</p>";
         return;
     }
 
     lista.forEach(anime => {
         animesList.innerHTML += `
         <div class="card-anime" onclick="abrirDetalhes(${anime.mal_id})">
-            <img src="${anime.images.jpg.image_url}" class="card-img" alt="${anime.title}">
+            <img src="${anime.images.jpg.image_url}" class="card-img" alt="${escaparHTML(anime.title)}">
             <div class="card-info">
-              <h3>${anime.title}</h3>
+              <h3>${escaparHTML(anime.title)}</h3>
               <div class="card-detalhes">
                 <span id="eps"> ${anime.episodes || '?'} Episodes</span>
               </div>

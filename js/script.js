@@ -1,4 +1,4 @@
-/* CARROSSEL NO BANNER */
+/* Banner */
 
 
 let animesDestaques = []
@@ -15,24 +15,60 @@ const genero = document.querySelector("#anime-generos");
 const descricao = document.querySelector("#descricao");
 const btnDetalhes = document.querySelector("#btn-detalhes");
 
+
 async function  carregarAnimesDestaques() {
     try {
-        const resposta = await fetch("https://api.jikan.moe/v4/top/anime?limit=5&filter=bypopularity");
-        const dados = await resposta.json();
+ const dados = await tenraiFetch("/top/anime?limit=6");
+
+// Ordem do banner
+for (let i = dados.data.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [dados.data[i], dados.data[j]] = [dados.data[j], dados.data[i]];
+}
+
+const bannersTmdb = {};
+
+await Promise.all(
+    dados.data.map(async anime => {
+        try {
+            bannersTmdb[anime.mal_id] =
+                await buscarBannerPorAnime(anime);
+        } catch (erro) {
+            console.warn(`Erro no banner de ${anime.title}:`, erro);
+        }
+    })
+);(
+    dados.data.map(async (anime) => {
+        const idTmdb = idsTmdb[anime.mal_id];
+
+        if (!idTmdb) return;
+
+        try {
+            bannersTmdb[anime.mal_id] = await buscarBannerTmdb(idTmdb);
+        } catch (erro) {
+            console.warn(`Erro no banner de ${anime.title}:`, erro);
+        }
+    })
+);
 
         animesDestaques = dados.data.map(function(anime) {
             return {
                 id: anime.mal_id,
+                ranking: anime.rank,
                 titulo: anime.title,
                 ano: anime.year || "N/A",
-                idade: anime.rating || "N/A",
-                episodios: anime.episodes || "N/A",
-                avaliacao: anime.score ? `${anime.score}/10` : "N/A",
+                episodios: anime.episodes ? `${anime.episodes} Episodes` : "N/A",
+                avaliacao: anime.score ? `${anime.score}` : "N/A",
+                tipo: anime.type || "N/A",
                 generos: anime.genres.map(function(genero) {
                     return genero.name;
                 }),
                 
-                imagem: anime.trailer?.images.maximum_image_url || anime.images.jpg.large_image_url
+                descricao: (anime.synopsis || "").replace("[Written by MAL Rewrite]", "").trim(),
+                imagem: bannersTmdb[anime.mal_id]
+                    || anime.trailer?.images?.maximum_image_url
+                    || anime.images.jpg.large_image_url
             };
         });
     
@@ -59,6 +95,10 @@ function trocarAnimeDestaques() {
     episodios.textContent = anime.episodios;
     avaliacao.textContent = anime.avaliacao;
     descricao.textContent = anime.descricao;
+    document.querySelector("#tipo-banner").textContent = anime.tipo;
+    document.querySelector("#ranking-banner").textContent = anime.ranking > 0
+        ? `#${anime.ranking} Anime Ranking`
+        : "Sem ranking";
 
     genero.innerHTML = "";
 
@@ -82,74 +122,14 @@ btnDetalhes.addEventListener("click", function () {
     window.location.href = `detalhes.html?id=${animeMostradoAgora.id}`;
 });
 
-/* CARDS */
+/* Cards */
 
 const trendingList = document.querySelector("#trending-list");
 const launchList = document.querySelector("#launch-list");
 const ratedList = document.querySelector("#rate-list");
 const parecidosList = document.querySelector("#parecidos-list");
+const fantasyList = document.querySelector("#fantasy-list");
 
-
-/* SETAS PROXIMO E ANTERIOR */
-
-const trendingPrev = document.querySelector("#trending-prev")
-const trendingNext = document.querySelector("#trending-next")
-
-const launchPrev = document.querySelector("#launch-prev")
-const launchNext = document.querySelector("#launch-next")
-
-function moverCarrossel(lista, direcao) {
-    const card = lista.querySelector("div");
-
-    if (!card) return;
-
-    const estiloLista = getComputedStyle(lista)
-    const gap = parseInt(estiloLista.gap) || 0;
-
-    const larguraCard = card.offsetWidth;
-    const distancia = (larguraCard + gap) * 2;
-
-    const maxScroll = lista.scrollWidth - lista.clintWidth;
-
-    let novoScroll = lista.scrollLeft + direcao * distancia;
-
-    if (novoScroll < 0) {
-        novoScroll = 0
-    }
-
-    if (novoScroll > maxScroll) {
-        novoScroll = maxScroll
-    }
-
-    lista.scrollTo({
-        left: novoScroll,
-        behavior: "smooth"
-    });
-}
-
-if (trendingNext) {
-    trendingNext.addEventListener("click", function () {
-        moverCarrossel(trendingList, 1)
-    });
-}
-
-if (trendingPrev) {
-    trendingPrev.addEventListener("click", function () {
-        moverCarrossel(trendingList, -1)
-    });
-}
-
-if (launchNext) {
-    launchNext.addEventListener("click", function () {
-        moverCarrossel(launchList, 1)
-    }); 
-}
-
-if (launchPrev) {
-    launchPrev.addEventListener("click", function () {
-        moverCarrossel(launchList, -1)
-    }); 
-}
 
 function abrirDetalhes(id) {
     window.location.href = `detalhes.html?id=${id}`;
@@ -174,31 +154,18 @@ searchInput.addEventListener("keydown", (evento) => {
     }
 });
 
-async function carregarCategoria(url, lista, classeCard) {
+async function carregarCategoria(url, lista, classeCard, dadosProntos = null) {
 
     lista.innerHTML = `
     <p class="mensagem-api"> Loading animes...</p>
     `;
     
     try {
-        const resposta = await fetch(url);
-
-        if (resposta.status === 429) {
-            lista.innerHTML = `
-            <p class=mensagem-api>
-                Too many requests. Please try again in a few seconds.
-            </p>
-            `;
-            return
-        }
-
-        const dados = await resposta.json();
+        const dados = dadosProntos ?? await tenraiFetch(url);
 
         lista.innerHTML = "";
 
-        const listaAnimes = lista === parecidosList
-            ? dados.data.slice(0,4)
-            : dados.data;
+        const listaAnimes = dados.data;
 
             if (listaAnimes.length === 0) {
                 lista.innerHTML = `
@@ -214,24 +181,38 @@ async function carregarCategoria(url, lista, classeCard) {
             const item = anime.entry ? anime.entry[0] : anime;
 
             lista.innerHTML += `
-            <div class="${classeCard}" onclick="abrirDetalhes(${item.mal_id})">
-                <img src="${item.images.jpg.large_image_url}">
+            <div class="${classeCard} poster-card" onclick="abrirDetalhes(${item.mal_id})">
+
+            <div class="poster-visual">
+                <img src="${item.images.jpg.large_image_url}" alt="${escaparHTML(item.title)}">
                 
-                <div class="card-info">
-                    <h3>${item.title}</h3>
-                    <p>${item.score || "N/A"}</p>
-                </div>
+                <span class="poster-tipo">
+                    ${escaparHTML(item.type || "-")}
+                </span>
+
+                <span class="poster-nota">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-star preview-icon"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg> ${item.score == null ? "-" : Number(item.score).toFixed(2)}
+                </span>
+                 <span class="poster-eps">${item.episodes == null ? "-" : Number(item.episodes)} Episodes
+                </span>
 
             </div>
-        `;
-        });
+
+            <div class="poster-footer">
+                <h3>${escaparHTML(item.title)}</h3>
+            </div>
+
+        </div>
+    `;
+
+});
     
     } catch(erro) {
 
         lista.innerHTML = `
-        <p class="mensagem-api>
-        Failed to load animes
-        </p>`
+        <p class="mensagem-api">
+            ${erro && erro.status === 429 ? "Too many requests. Please try again in a few seconds." : "Failed to load animes. Please try again in a few seconds."}
+        </p>`;
         console.log(erro)
     }
 }
@@ -240,36 +221,212 @@ function esperar(ms) {
     return new Promise(resolve => setTimeout(resolve,ms));
 }
 
-    async function carregarTudo() {
-    // Trending
+    async function criarNavegacaoCategoria({
+    url,
+    lista,
+    classeCard,
+    cabecalho,
+    quantidade,
+    posicao = ""
+}) {
+    const areaTitulo = lista
+        .closest("section")
+        .querySelector(cabecalho);
 
-     await carregarCategoria(
-        "https://api.jikan.moe/v4/top/anime?limit=5", trendingList, "anime-card-trending"
-    );
+    const controles = document.createElement("div");
+    controles.className = `setas-categoria ${posicao}`;
 
-    await esperar(500);
+    controles.innerHTML = `
+        <button type="button" aria-label="Anteriores" disabled>‹</button>
+        <button type="button" aria-label="Próximos" disabled>›</button>
+    `;
 
-    // Releases
+    areaTitulo.append(controles);
 
-    await carregarCategoria(
-        "https://api.jikan.moe/v4/seasons/now?limit=5", launchList, "anime-card-launch"
-    );
+    const [anterior, proximo] = controles.querySelectorAll("button");
 
-    await esperar(500);
+    lista.innerHTML = `<p class="mensagem-api">Carregando...</p>`;
 
-    // Highest Rated Movie
+    try {
+        const dados = await tenraiFetch(url);
 
-    await carregarCategoria(
-        "https://api.jikan.moe/v4/top/anime?type=movie&limit=4", ratedList, "anime-card-rated"
-    );
+        const ids = new Set();
 
-    await esperar(500);
+        const animes = (dados.data || []).filter(anime => {
+            const item = anime.entry ? anime.entry[0] : anime;
 
-    // Similar
+            if (!item || ids.has(item.mal_id)) return false;
 
-    await carregarCategoria(
-        "https://api.jikan.moe/v4/recommendations/anime?limit=4", parecidosList, "anime-card-simi"
-    );
+            ids.add(item.mal_id);
+            return true;
+        });
+
+        let pagina = 0;
+        let carregando = false;
+
+        const ultimaPagina = Math.max(
+            0,
+            Math.ceil(animes.length / quantidade) - 1
+        );
+
+async function mostrarPagina(direcao = 0) {
+    carregando = true;
+    anterior.disabled = true;
+    proximo.disabled = true;
+
+    const animar = direcao !== 0 &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Altura da fileira
+    lista.style.minHeight = `${lista.offsetHeight}px`;
+
+    try {
+        if (animar) {
+            await lista.animate(
+                [
+                    { opacity: 1, transform: "translateX(0)" },
+                    {
+                        opacity: 0,
+                        transform: `translateX(${-direcao * 40}px)`
+                    }
+                ],
+                {
+                    duration: 160,
+                    easing: "ease-in",
+                    fill: "forwards"
+                }
+            ).finished;
+        }
+
+        const inicio = pagina * quantidade;
+
+        await carregarCategoria(
+            url,
+            lista,
+            classeCard,
+            {
+                data: animes.slice(inicio, inicio + quantidade)
+            }
+        );
+
+        lista.scrollLeft = 0;
+
+        if (animar) {
+            await lista.animate(
+                [
+                    {
+                        opacity: 0,
+                        transform: `translateX(${direcao * 40}px)`
+                    },
+                    { opacity: 1, transform: "translateX(0)" }
+                ],
+                {
+                    duration: 260,
+                    easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                    fill: "forwards"
+                }
+            ).finished;
+        }
+    } finally {
+        lista.getAnimations().forEach(animacao => animacao.cancel());
+        lista.style.minHeight = "";
+
+        carregando = false;
+        anterior.disabled = pagina === 0;
+        proximo.disabled = pagina === ultimaPagina;
+    }
 }
 
+anterior.addEventListener("click", () => {
+    if (carregando || pagina === 0) return;
+
+    pagina--;
+    mostrarPagina(-1);
+});
+
+proximo.addEventListener("click", () => {
+    if (carregando || pagina === ultimaPagina) return;
+
+    pagina++;
+    mostrarPagina(1);
+});
+
+        await mostrarPagina();
+    } catch (erro) {
+        lista.innerHTML = `
+            <p class="mensagem-api">
+                Não foi possível carregar os animes.
+            </p>
+        `;
+
+        console.error(erro);
+    }
+}
+
+async function carregarTudo() {
+    await criarNavegacaoCategoria({
+        url: "/top/anime?limit=24",
+        lista: trendingList,
+        classeCard: "anime-card-trending",
+        cabecalho: ".section-header",
+        quantidade: 5
+    });
+
+    await criarNavegacaoCategoria({
+        url: "/seasons/now?limit=24",
+        lista: launchList,
+        classeCard: "anime-card-launch",
+        cabecalho: ".section-news-header",
+        quantidade: 5
+    });
+
+    await criarNavegacaoCategoria({
+        url: "/top/anime?type=movie&limit=24",
+        lista: ratedList,
+        classeCard: "anime-card-rated",
+        cabecalho: ".section-rate-title",
+        quantidade: 3,
+        posicao: "na-direita"
+    });
+
+    await criarNavegacaoCategoria({
+        url: "/recommendations/anime?limit=24",
+        lista: parecidosList,
+        classeCard: "anime-card-simi",
+        cabecalho: ".section-simi-title",
+        quantidade: 3,
+        posicao: "na-esquerda"
+    });
+
+    await criarNavegacaoCategoria({
+        url: "/anime?genres=10&order_by=score&sort=desc&limit=24",
+        lista: fantasyList,
+        classeCard: "anime-card-fantasy",
+        cabecalho: ".section-header",
+        quantidade: 5
+    });
+
+    await criarNavegacaoCategoria({
+        url: "/anime?genres=22&order_by=score&sort=desc&limit=24",
+        lista: document.querySelector("#romance-list"),
+        classeCard: "anime-card-romance",
+        cabecalho: ".section-header",
+        quantidade: 5
+    });
+}
 carregarTudo();
+
+const observador = new IntersectionObserver((entradas) => {
+    entradas.forEach((entrada) => {
+        if (entrada.isIntersecting) {
+            entrada.target.classList.add("visivel");
+            observador.unobserve(entrada.target);
+        }
+    });
+}, {
+    threshold: 0.1
+});
+
+document.querySelectorAll(".revelar").forEach((elemento) => {
+    observador.observe(elemento);
+});

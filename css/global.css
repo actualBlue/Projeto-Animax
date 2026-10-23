@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap');
+
+:root {
+    --fonte-texto: 'Inter', Arial, sans-serif;
+    --fonte-titulo: 'Outfit', Arial, sans-serif;
+}
+
+body {
+    font-family: var(--fonte-texto);
+}
+
+button, input, select, textarea {
+    font-family: inherit;
+}
+
+.search-box button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.search-box button svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+}
+
+h1, h2, h3, h4, h5, h6, #animax {
+    font-family: var(--fonte-titulo);
+}
+
+html {
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: #555 #0e0e0e;
+}
+
+html::-webkit-scrollbar {
+    width: 8px;
+}
+
+html::-webkit-scrollbar-track {
+    background: #181818;
+}
+
+html::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 8px;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+    background: #777;
+}

@@ -1,9 +1,8 @@
 * {
     margin: 0;
-    padding: 0;
     box-sizing: border-box;
 
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: inherit;
     
 }
 
@@ -26,13 +25,22 @@ body {
     background-color: var(--cinzafundo);
 }
 
-/* HEADER */
+#tipo-banner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    background: #1f1f1f;
+}
+
+/* Cabeçalho */
 
 .Cabeçalho {
     background-color: #0e0e0e;
     width: 100%;
 
-    border-bottom: 1px solid var(--branco);
 }
 
 .navegar {
@@ -156,7 +164,7 @@ div.nav-actions {
     cursor: pointer;
 }
 
-/* DETALHES / BANNER */
+/* Banner */
 
 section.destaques {
     width: 100%;
@@ -174,7 +182,6 @@ section.destaques {
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-
     border-bottom: 1px solid var(--branco);
 
     position: relative;
@@ -188,7 +195,7 @@ section.destaques::-webkit-scrollbar {
 }
 
 
-/* segura poster e título */
+/* Capa e título */
 div.content {
     width: 1250px;
     max-width: 92%;
@@ -199,7 +206,7 @@ div.content {
     position: relative;
 }
 
-/* POSTER */
+/* Capa */
 
 div.anime-img {
     width: 220px;
@@ -223,7 +230,7 @@ div.anime-img img {
     display: block;
 }
 
-/* TÍTULO */
+/* Título */
 
 h1#titulo {
     position: absolute;
@@ -246,7 +253,7 @@ h1#titulo {
 
 }
 
-/* INFOS */
+/* Informações */
 
 div.anime-info {
     position: absolute;
@@ -263,10 +270,26 @@ div.anime-info {
     font-style: bold;
 }
 
-div.anime-info span:not(:last-child)::after {
-    content: "|";
-    margin-left: 10px;
-    color: var(--cinza);
+.anime-info > span {
+    color: var(--branco);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.anime-info svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.anime-info span::after {
+    content: none;
 }
 
 .destaques.titulo-grande div.anime-info {
@@ -281,7 +304,7 @@ div.anime-info span:not(:last-child)::after {
     top: 225px;
 }
 
-/* GÊNEROS */
+/* Gêneros */
 
 div.generos {
     position: absolute;
@@ -311,7 +334,7 @@ div.generos {
     font-size: 16px;
 }
 
-/* DESCRIÇÃO */
+/* Descrição */
 
 #descricao {
     position: absolute;
@@ -322,14 +345,14 @@ div.generos {
     max-width: 650px;
 
     color: var(--branco);
-    font-size: 18px;
+    font-size: 14px;
     line-height: 1.4;
     font-weight: 600;
 
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
-/* AVALIAÇÃO */
+/* Avaliação */
 
 div.avaliacao {
     position: absolute;
@@ -378,7 +401,7 @@ div.avaliacao #ppl-nota {
     width: 290px;
 }
 
-/* BOTÃO */
+/* Botão */
 
 div.botoes {
     position: absolute;
@@ -403,7 +426,7 @@ div.botoes > .btn-primario {
     font-size: 17px;
 }
 
-/* Area de Detalhes ( abaixo ) */
+/* Detalhes */
 
 .area-detalhes {
     position: relative; 
@@ -427,7 +450,7 @@ section.dados {
     overflow: hidden;
 }
 
-/* Sessão Sobre ( about ) */
+/* Sobre */
 
 section #sobre {
     margin-left: 40%;
@@ -515,7 +538,7 @@ section.dados, section.episodios, section.relacionados {
 
 }
 
-/* Sessão episodios */
+/* Episódios */
 
 section.episodios {
     position: static;
@@ -698,35 +721,112 @@ div#lista-eps {
     background-color: var(--branco);
 }
 
+@keyframes AnimationIn {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes AnimationOut {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+}
+
+@keyframes escurecerFundo {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes clarearFundo {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.avaliar[open] {
+    animation: AnimationIn 0.25s ease-out;
+}
+.avaliar[open]::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+    animation: escurecerFundo 0.25s ease-out both;
+}
+
+.avaliar[open].fechando {
+    animation: AnimationOut 0.25s ease-out;
+}
+
+.avaliar[open].fechando::backdrop {
+    animation: clarearFundo 0.25s ease-in both;
+}
+
 .avaliar {
     width: 500px;
-    height: fit-content;
-
     margin: auto;
 
-    border: none;
-
     background-color: var(--cinzafundo);
-    border-radius: 3%;
-    border: 1px solid var(--branco);
-
+    border-radius: 10px;
+    
+    border: 1px solid rgba(255, 255, 255, 0.2);
     
 }
 
 #imagem-modal {
     width: 100%;
-    max-height: 150px;
+    max-height: 260px;
+    
+    border-radius: 8px;
 
     object-fit: cover;
 
     display: block;
+
+    margin-top: 5px;
+}
+
+#ep-title {
+    text-align: left;
+    font-size: 18px;
+
+    color: var(--branco);
+
+    padding-top: 8px;
+}
+
+.ep-infos {
+    display: flex;
+    gap: 10px;
+
+    font-size: 12px;
+
+    padding-top: 3px;
+    padding-bottom: 10px;
+
+    color: var(--cinza);
+}
+
+#divider {
+    background-color: #8a8a8a;
+    width: 90%;
+    height: 0.1px;
+    
+    margin: auto;
 }
 
 #ep-desc {
     margin-top: 10px;
-    margin-left: 12px;
     color: var(--cinza);
     font-weight: 600;
+    font-size: 13px;
 
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
 }
@@ -744,12 +844,11 @@ div#lista-eps {
 
     display: inline;
     padding: 0;
-    margin-left: 13px;
 }
 
 #irate {
     background-color: var(--preto);
-    width: 80px;
+    width: 45px;
     height: 40px;
 
     border: none;
@@ -772,39 +871,39 @@ div#lista-eps {
 }
 
 .form-rate {
+    margin-top: 10px;
+}
+
+.rate-input {
     display: flex;
     justify-content: center;
-    gap: 6px;
-
-    margin-top: 15px;
+    gap: 16px;
 }
 
 #fechar {
-    background-color: var(--preto);
-    width: 150px;
-    height: 40px;
-
+    background-color: transparent;
     border: none;
-    border-radius: 4px;
-    border: 1px solid var(--cinza);
-
-    margin-top: 20px;
-
-    cursor: text;
-
-    color: var(--branco);
-
-    text-align: center;
-    
 
     cursor: pointer;
 
-     transition: calc(0.2s);
+    position: absolute;
+    top: 2px;
+    right: 1px;
+
+    color: var(--cinza);
+
+}
+
+#fechar:hover {
+    background-color: transparent;
+    border: none;
+
+    color: var(--cinza);
 }
 
 #send-rate {
     background-color: var(--preto);
-    width: 100px;
+    width: 103px;
     height: 40px;
 
     border: none;
@@ -820,7 +919,47 @@ div#lista-eps {
 }
 
 .final-modal {
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.form-rate {
+    margin: 0;
+}
+
+#ep-anterior, #ep-proximo {
+    display: inline-flex;
+    background-color: transparent;
+    border: none;
+
+    font-size: 15px;
+    
+    align-items: center;
+    gap: 4px;
+
+    padding: 8px 0;
+
+    color: var(--branco);
+    
+    cursor: pointer;
+}
+
+#ep-anterior, #ep-proximo, #send-rate, #fechar {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#ep-proximo > svg, #ep-anterior > svg {
+    display: block;
+    flex-shrink: 0;
+}
+
+#ep-anterior:disabled, #ep-proximo:disabled {
+    opacity: 0.4;
+    cursor: default;
 }
 
 input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button {
@@ -828,7 +967,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
     margin: 0;
 }
 
-/* Botoes páginas */
+/* Paginação */
 
 .eps-pagination {
     display: flex;
@@ -895,7 +1034,7 @@ input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-o
     margin: 0 5px;
 }
 
-section h2 {
+section > h2 {
     font-size: 23px;
     font-weight: 700;
 
@@ -907,7 +1046,7 @@ section h2 {
     top: 5px;
 }
 
-/* Sessão Relacionados ( Recommended animes ) */
+/* Recomendações */
 
 section.relacionados {
     background-color: var(--cinzaescuro);
@@ -990,7 +1129,7 @@ div #btn-ver-mais,div #btn-ver-mais-eps {
     border: 1px solid var(--cinza);
 }
 
-/* Comentarios */
+/* Comentários */
 
 .comentarios {
     width: min(100%, 1250px);
@@ -1105,46 +1244,42 @@ div #btn-ver-mais,div #btn-ver-mais-eps {
 }
 
 .comentario-card {
-    display: flex;
-
+    display: grid;
+    /* Coluna do card */
+    grid-template-columns: 1fr; 
+    
     padding: 22px 26px;
-
     background-color: var(--cinzafundo);
     border: 1px solid var(--cinzaescuro);
     border-radius: 10px;
-
-    min-height: fit-content;
+    width: 100%;
+    box-sizing: border-box;
+    gap: 16px;
 }
 
 .comentario-topo {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-
-    margin-bottom: 12px;
+    display: contents; 
 }
 
 .comentario-user-area {
+    order: 1; 
     display: flex;
     align-items: center;
     gap: 12px;
 }
 
 .comentario-avatar {
-    width: 53px;
-    height: 52px;
-
+    width: 50px;
+    height: 50px;
     object-fit: cover;
     border-radius: 50%;
-
     background-color: var(--cinzaescuro);
 }
 
 .comentario-usuario {
     color: var(--branco);
     font-size: 16px;
-    margin-bottom: 4px;
-    
+    margin: 0 0 4px 0;
 }
 
 .comentario-data {
@@ -1153,65 +1288,47 @@ div #btn-ver-mais,div #btn-ver-mais-eps {
 }
 
 .comentario-texto {
-    position: relative;
-    top: 2px;
-    left: -100px;
-
-    width: 100%;
-
-    white-space: normal;
-    overflow-wrap: break-word;
-    word-break: normal;
-
-    line-height: 1.5;
-}
-
-.comentario-acoes button {
-    transform: translate(-496%, 109%);
-
-    width: 26px;
-    height: 26px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: transparent;
-    border: none;
-    color: var(--cinza);
-
-    padding: 0;
+    order: 2; 
     margin: 0;
-
-    line-height: 1;
-    font-size: 18px;
-
-    cursor: pointer;
-}
-
-button#like {
-    margin-top: 3px;
-}
-
-.comentario-acoes span {
-    margin-top: 59px;
-
-    position: relative;
-    right: 140px;
-
+    line-height: 1.5;
     color: var(--branco);
-    line-height: 1;
+    
+    word-break: break-word; 
+    overflow-wrap: break-word; 
 }
 
 .comentario-acoes {
+    order: 3; 
     display: flex;
+    flex-direction: row;
     align-items: center;
-    gap: 14px;
+    justify-content: flex-start;
+    gap: 10px;
 
-    margin: 0;
+    margin-left: -5px;
 }
 
+.comentario-acoes button {
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--cinza);
+    font-size: 18px;
+    cursor: pointer;
+}
 
+.comentario-acoes span {
+    color: var(--branco);
+    font-size: 14px;
+
+    position: relative;
+    right: 10px;
+    top: 1.5px;
+}
 
 .comentario-acoes button:hover {
     color: var(--branco);
@@ -1222,7 +1339,7 @@ button#like {
 /* Tablet */
 
 @media (min-width: 769px) and (max-width: 1173px) {
-    /* HEADER */
+    /* Cabeçalho */
 
     .Cabeçalho {
         padding: 0 28px;
@@ -1314,7 +1431,7 @@ button#like {
     }
 
 
-    /* BANNER */
+    /* Banner */
 
     section.destaques {
         height: 590px;
@@ -1463,7 +1580,7 @@ button#like {
     margin-top: 35px;
 }
 
-/* AVALIAÇÃO */
+/* Avaliação */
 div.avaliacao {
     position: static;
 
@@ -1531,7 +1648,7 @@ div.avaliacao #ppl-nota {
     line-height: 1.1;
 }
 
-/* BOTÃO */
+/* Botão */
 div.botoes {
     display: flex;
     justify-content: flex-end;
@@ -1603,7 +1720,7 @@ section.relacionados, section.episodios, section.dados, .comentarios {
         overflow-x: hidden;
     }
 
-    /* HEADER MOBILE */
+    /* Cabeçalho */
 
     .Cabeçalho {
         border-bottom: none;
@@ -2003,7 +2120,7 @@ section.relacionados, section.episodios, section.dados, .comentarios {
 }
 
 
-/* Celular muito pequeno (iphone) */
+/* Telas menores */
 
 @media (max-width: 360px) {
 
@@ -2064,8 +2181,6 @@ section.relacionados, section.episodios, section.dados, .comentarios {
     border-radius: 0px;
 }
 
-.comentario-texto {
-    width: 100px;
-}
+
     
 }

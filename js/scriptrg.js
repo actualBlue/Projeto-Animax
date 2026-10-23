@@ -18,7 +18,7 @@ botoesOlho.forEach((olho) => {
 });
 
 registerButton.onclick = async function (e) {
-  // check
+  // Validação
   if (passwordInput.value !== passwordConfirmInput.value) {
     erro.innerhtml("Senhas não coincidem");
     return;

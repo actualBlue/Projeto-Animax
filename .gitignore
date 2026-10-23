@@ -1,1 +1,6 @@
 .env
+.env.*
+!.env.example
+js/tmdb-token.js
+projeto-animax.zip
+projeto-animax.z[0-9][0-9]

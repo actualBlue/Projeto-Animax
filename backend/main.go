@@ -27,6 +27,7 @@ func main() {
 }
 
 func setRoutes(app *fiber.App) {
+	Routes.InitTMDB(app)
 	// login routes
 	Routes.InitLogin(app)
 	Routes.InitRegister(app)
