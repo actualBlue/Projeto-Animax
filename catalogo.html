@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Catalog</title>
+    <title data-i18n="page.catalog">Catalog</title>
     <link rel="stylesheet" href="css/catalogo.css">
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/cards.css">
@@ -13,72 +13,83 @@
     <header class="Cabeçalho">
 
         <nav class="navegar">
-            <a href="#" id="animax">ANIMAX</a>
+            <a href="index.html" id="animax">ANIMAX</a>
 
             <div class="search-box">
-                <input type="text" placeholder="Search animes..." >
-                <button type="button" aria-label="Search anime"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
+                <input type="text" placeholder="Search animes..." data-i18n-placeholder="search.placeholder">
+                <button type="button" aria-label="Search anime" data-i18n-aria="search.aria"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
             </div>
 
             <ul class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="catalogo.html">Catalog</a>
-                <!-- <a href="chat.html">Chat</a>
-                <a href="#">My account</a> -->
+                <a href="index.html" data-i18n="nav.home">Home</a>
+                <a href="catalogo.html" data-i18n="nav.catalog">Catalog</a>
             </ul>
 
-            <div class="nav-actions">
-                <!--
-                <a href="Login/login.html"><button class="btn-login">Login</button></a>
-                <a href="Login/register.html"><button class="btn-criar">Create account</button></a>
-                -->
-            </div>
-        
+            <select name="language" id="language-select" aria-label="Select language" data-i18n-aria="settings.language">
+                <option value="en">EN</option>
+                <option value="pt">PT</option>
+            </select>
+
+            <select name="colors" id="colors" aria-label="Select color scheme" data-i18n-aria="settings.colors">
+                <option value="animax" data-i18n="palette.animax">Noturno</option>
+                <option value="monocromatico" data-i18n="palette.monochrome">Monocromático</option>
+                <option value="portal-violeta" data-i18n="palette.portal">Violeta</option>
+                <option value="aurora-noturna" data-i18n="palette.aurora">Aurora</option>
+            </select>
+
+            <div class="nav-actions"></div>
         </nav>
     </header>
 
     
     <section class="catalog-header">
-        <h1 class="title-catalog" id="catalog-title">Catalog</h1>
-        <p class="subtitle-catalog" id="description-catalog">Explore new animes and find your new favorites.</p>
+        <h1 class="title-catalog" id="catalog-title" data-i18n="page.catalog">Catalog</h1>
+        <p class="subtitle-catalog" id="description-catalog" data-i18n="catalog.description">Explore new animes and find your new favorites.</p>
     </section>
 
-    <div class="filtros" aria-label="Catalog filters">
+    <div class="filtros" aria-label="Catalog filters" data-i18n-aria="catalog.filters">
         <div class="filtro-campo">
-            <label for="filtro-genero">Genre</label>
+            <label for="filtro-genero" data-i18n="filter.genre">Genre</label>
             <select id="filtro-genero" multiple>
-                <option value="todos">All</option>
-                <option value="1">Action</option>
-                <option value="2">Adventure</option>
-                <option value="4">Comedy</option>
-                <option value="8">Drama</option>
-                <option value="10">Fantasy</option>
-                <option value="14">Horror</option>
-                <option value="22">Romance</option>
-                <option value="24">Sci-Fi</option>
-                <option value="36">Slice of Life</option>
-                <option value="37">Supernatural</option>
-                <option value="41">Suspense</option>
-                <option value="30">Sports</option>
-                <option value="17">Martial Arts</option>
-                <option value="19">Music</option>
+                <option value="todos" data-i18n="filter.all">All</option>
+                <option value="1" data-i18n="genre.action">Action</option>
+                <option value="2" data-i18n="genre.adventure">Adventure</option>
+                <option value="4" data-i18n="genre.comedy">Comedy</option>
+                <option value="8" data-i18n="genre.drama">Drama</option>
+                <option value="10" data-i18n="genre.fantasy">Fantasy</option>
+                <option value="14" data-i18n="genre.horror">Horror</option>
+                <option value="22" data-i18n="genre.romance">Romance</option>
+                <option value="24" data-i18n="genre.sciFi">Sci-Fi</option>
+                <option value="36" data-i18n="genre.sliceOfLife">Slice of Life</option>
+                <option value="37" data-i18n="genre.supernatural">Supernatural</option>
+                <option value="41" data-i18n="genre.suspense">Suspense</option>
+                <option value="30" data-i18n="genre.sports">Sports</option>
+                <option value="17" data-i18n="genre.martialArts">Martial Arts</option>
+                <option value="19" data-i18n="genre.music">Music</option>
             </select>
         </div>
 
         <div class="filtro-campo">
-            <label for="filtro-avaliacao">Rating</label>
+            <label for="filtro-avaliacao" data-i18n="filter.rating">Rating</label>
             <select id="filtro-avaliacao">
-                <option value="todos">Any</option>
-                <option value="9">9,0+</option>
-                <option value="8">8,0+</option>
-                <option value="7">7,0+</option>
+                <option value="todos" data-i18n="filter.any">Any</option>
+                <option value="10-10">10.00</option>
+                <option value="9-9.99">9.00–9.99</option>
+                <option value="8-8.99">8.00–8.99</option>
+                <option value="7-7.99">7.00–7.99</option>
+                <option value="6-6.99">6.00–6.99</option>
+                <option value="5-5.99">5.00–5.99</option>
+                <option value="4-4.99">4.00–4.99</option>
+                <option value="3-3.99">3.00–3.99</option>
+                <option value="2-2.99">2.00–2.99</option>
+                <option value="1-1.99">1.00–1.99</option>
             </select>
         </div>
 
         <div class="filtro-campo">
-            <label for="filtro-ano">Year</label>
+            <label for="filtro-ano" data-i18n="filter.year">Year</label>
             <select id="filtro-ano">
-                <option value="todos">Any</option>
+                <option value="todos" data-i18n="filter.any">Any</option>
                 <option value="2026">2026</option>
                 <option value="2025">2025</option>
                 <option value="2024">2024</option>
@@ -91,38 +102,38 @@
         </div>
 
         <div class="filtro-campo">
-            <label for="filtro-status">Status</label>
+            <label for="filtro-status" data-i18n="filter.status">Status</label>
             <select id="filtro-status">
-                <option value="todos">Any</option>
-                <option value="complete">Completed</option>
-                <option value="airing">Airing</option>
+                <option value="todos" data-i18n="filter.any">Any</option>
+                <option value="complete" data-i18n="filter.completed">Completed</option>
+                <option value="airing" data-i18n="filter.airing">Airing</option>
             </select>
         </div>
 
         <div class="filtro-campo">
-            <label for="filtro-tipo">Tipo</label>
+            <label for="filtro-tipo" data-i18n="filter.type">Type</label>
             <select id="filtro-tipo">
-                <option value="todos">Any</option>
-                <option value="tv">TV</option>
-                <option value="movie">Movie</option>
+                <option value="todos" data-i18n="filter.any">Any</option>
+                <option value="tv" data-i18n="type.tv">TV</option>
+                <option value="movie" data-i18n="type.movie">Movie</option>
             </select>
         </div>
 
         <div class="filtro-campo">
-            <label for="filtro-ordem">Sort by</label>
+            <label for="filtro-ordem" data-i18n="filter.sort">Sort by</label>
             <select id="filtro-ordem">
-                <option value="padrao">Most popular</option>
-                <option value="score-desc">Highest rated</option>
-                <option value="score-asc">Lowest rated</option>
-                <option value="title-asc">A–Z</option>
-                <option value="title-desc">Z–A</option>
-                <option value="start-date-desc">Newest</option>
-                <option value="start-date-asc">Oldest</option>
+                <option value="padrao" data-i18n="sort.popular">Most popular</option>
+                <option value="score-desc" data-i18n="sort.highest">Highest rated</option>
+                <option value="score-asc" data-i18n="sort.lowest">Lowest rated</option>
+                <option value="title-asc" data-i18n="sort.az">A–Z</option>
+                <option value="title-desc" data-i18n="sort.za">Z–A</option>
+                <option value="start-date-desc" data-i18n="sort.newest">Newest</option>
+                <option value="start-date-asc" data-i18n="sort.oldest">Oldest</option>
             </select>
         </div>
 
-        <button type="button" id="limpar-filtros">Clear filters</button>
-        <div class="filtro-opcoes" id="filtro-opcoes" role="listbox" aria-label="Filter options" hidden></div>
+        <button type="button" id="limpar-filtros" data-i18n="filter.clear">Clear filters</button>
+        <div class="filtro-opcoes" id="filtro-opcoes" role="listbox" aria-label="Filter options" data-i18n-aria="filter.options" hidden></div>
     </div>
 
     <section class="animes">
@@ -132,15 +143,17 @@
     </section>
 
     <div class="paginacao">
-        <button id="btn-anterior">Previous</button>
+        <button id="btn-anterior" data-i18n="button.previous">Previous</button>
         <div class="caixa-pagina">
             <input type="number" id="numero-pagina" value="1" min="1">
         </div>
-        <button id="btn-proximo">Next</button>
+        <button id="btn-proximo" data-i18n="button.next">Next</button>
     </div>
 
+    <script src="js/preferencias.js"></script>
     <script src="js/tenrai.js"></script>
     <script src="js/anilist.js"></script>
+    <script src="js/busca-sugestoes.js"></script>
     <script src="js/catalogo.js"></script>
 </body>
 </html>

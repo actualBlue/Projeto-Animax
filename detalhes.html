@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Anime Details</title>
-    <link rel="stylesheet" href="css/detalhes.css?v=24">
+    <title data-i18n="page.details">Anime Details</title>
+    <link rel="stylesheet" href="css/detalhes.css?v=27">
     <link rel="stylesheet" href="css/global.css">
     <link rel="shortcut icon" href="imagens/favicon.png" type="image/x-icon">
 </head>
@@ -12,36 +12,38 @@
     <header class="Cabeçalho">
 
         <nav class="navegar">
-            <a href="#" id="animax">ANIMAX</a>
+            <a href="index.html" id="animax">ANIMAX</a>
 
             <div class="search-box">
-                <input type="text" placeholder="Search anime">
-                <button type="button" aria-label="Search anime"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
+                <input type="text" placeholder="Search anime" data-i18n-placeholder="search.placeholder">
+                <button type="button" aria-label="Search anime" data-i18n-aria="search.aria"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
             </div>
 
             <ul class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="catalogo.html">Catalog</a>
-                <!--
-                <a href="chat.html">Chat</a>
-                <a href="#">My account</a>
-                -->
+                <a href="index.html" data-i18n="nav.home">Home</a>
+                <a href="catalogo.html" data-i18n="nav.catalog">Catalog</a>
             </ul>
 
-            <div class="nav-actions">
-                <!--
-                <a href="Login/login.html"><button class="btn-login">Join</button></a>
-                <a href="Login/register.html"><button class="btn-criar">Create account</button></a>
-                -->
+                <select name="language" id="language-select" aria-label="Select language" data-i18n-aria="settings.language">
+                <option value="en">EN</option>
+                <option value="pt">PT</option>
+            </select>
 
-            </div>
+            <select name="colors" id="colors" aria-label="Select color scheme" data-i18n-aria="settings.colors">
+                <option value="animax" data-i18n="palette.animax">Noturno</option>
+                <option value="monocromatico" data-i18n="palette.monochrome">Monocromático</option>
+                <option value="portal-violeta" data-i18n="palette.portal">Violeta</option>
+                <option value="aurora-noturna" data-i18n="palette.aurora">Aurora</option>
+            </select>
+
+            <div class="nav-actions"></div>
         </nav>
     </header>
 
         <section class="destaques" id="destaques">
         <div class="content">
         
-            <div class="anime-img"> <img src="" alt="Anime poster"></div>
+            <div class="anime-img"></div>
 
             <div class="anime-dados">
                 <h1 id="titulo"></h1>
@@ -74,48 +76,38 @@
                     
                     <span id="ano"></span>
                 </span>
-                <span id="idade"></span>
             </div>
 
-            <div class="generos" id="anime-generos">
-                <span class="genero-item"></span>
-                <span class="genero-item"></span>
-            </div>
-                
-                <div class="area-baixo">
-                    
-                </div>
+            <div class="generos" id="anime-generos"></div>
 
                 <div class="area-desc">
                     <p id="descricao">
                         <span class="desc-texto"></span>
-                        <button class="desc-btn" type="button" hidden>Read more</button>
+                        <button class="desc-btn" type="button" data-i18n="ui.readMore" hidden>Read more</button>
                     </p>
 
                     <div class="botoes">
-                        <button class="btn-primario">Join to Favorite - WIP</button>
+                        <button class="btn-primario" data-i18n="button.favoriteDetails">Join to Favorite - WIP</button>
                     </div>
                 </div>
             </div>
-        </div> 
-    </div>
 </section>
 
 <section class="menu-select">
-    <button type="button" class="aba-detalhes ativa" data-aba="overview">Overview</button>
-    <button type="button" class="aba-detalhes" data-aba="episodes">Episodes</button>
+    <button type="button" class="aba-detalhes ativa" data-aba="overview" data-i18n="tab.overview">Overview</button>
+    <button type="button" class="aba-detalhes" data-aba="episodes" data-i18n="tab.episodes">Episodes</button>
 </section>
 
     <div class="area-detalhes painel-aba" data-painel="overview">
         <div class="area-baixo-pag">
             <section class="area-ratings">
-                <h2 id="Ratings-title">Community Rating</h2>
-                <h4 id="ppl-nota">Based on 193 ratings</h4>
+                <h2 id="Ratings-title" data-i18n="details.communityRating">Community Rating</h2>
+                <h4 id="ppl-nota"></h4>
 
             <div class="avaliacao">
                 <div class="nota-bloco">
                     <div class="nota-linha">
-                        <h1 id="nota">9,1</h1>
+                        <h1 id="nota"></h1>
                         <h2 id="nota-max"> / 10</h2>
                     </div>
                     <p class="texto-nota"></p>
@@ -130,60 +122,29 @@
 
             <section class="dados">
                
-                <h2 id="sobre">Anime Details</h2>
+                <h2 id="sobre" data-i18n="details.animeDetails">Anime Details</h2>
          
                <div id="divisaoo"></div>
 
         <div class="info-sobre">
             <div class="coluna-sobre">
-                <div class="info-item"><span>Format</span><p id="tipo"></p></div>
-                <div class="info-item"><span>Status</span><p id="status"></p></div>
-                <div class="info-item"><span>Episodes</span><p id="total-episodios"></p></div>
-                <div class="info-item"><span>Episode Duration</span><p id="duracao"></p></div>
-                <div class="info-item"><span>Airing Period</span><p id="periodo-exibicao"></p></div>
-                <div class="info-item"><span>Season</span><p id="temporada"></p></div>
-                <div class="info-item"><span>Studio</span><p id="estudio"></p></div>
-                <div class="info-item"><span>Source</span><p id="origem"></p></div>
-                <div class="info-item"><span>Genres</span><p id="generos-about"></p></div>
-                <div class="info-item"><span>Themes</span><p id="temas-about"></p></div>
-                <div class="info-item"><span>Demographic</span><p id="demografia-about"></p></div>
+                <div class="info-item"><span data-i18n="details.format">Format</span><p id="tipo"></p></div>
+                <div class="info-item"><span data-i18n="details.status">Status</span><p id="status"></p></div>
+                <div class="info-item"><span data-i18n="details.episodes">Episodes</span><p id="total-episodios"></p></div>
+                <div class="info-item"><span data-i18n="details.episodeDuration">Episode Duration</span><p id="duracao"></p></div>
+                <div class="info-item"><span data-i18n="details.airingPeriod">Airing Period</span><p id="periodo-exibicao"></p></div>
+                <div class="info-item"><span data-i18n="details.season">Season</span><p id="temporada"></p></div>
+                <div class="info-item"><span data-i18n="details.studio">Studio</span><p id="estudio"></p></div>
+                <div class="info-item"><span data-i18n="details.source">Source</span><p id="origem"></p></div>
+                <div class="info-item"><span data-i18n="details.genres">Genres</span><p id="generos-about"></p></div>
+                <div class="info-item"><span data-i18n="details.themes">Themes</span><p id="temas-about"></p></div>
+                <div class="info-item"><span data-i18n="details.demographic">Demographic</span><p id="demografia-about"></p></div>
             </div>
         </div>
 
             </section>
-            <section class="episodios">
-
-                <div class="eps-header">
-                    <h2>Episodes</h2>
-
-                    <select name="Order" id="ordem">
-                        <option value="mais-avaliados">Highest score</option>
-                        <option value="menos-avaliados">Lowest score</option>
-                    </select>
-                </div>
-
-                <div class="eps-table-header">
-                    <span id="num">#</span>
-                    <span id="title">Title</span>
-
-                    <div class="sub-header">
-                        <span id="media">Media</span>
-                        <span id="ratings">Ratings</span>
-                        <span id="action">Action</span>
-                    </div>
-                </div>
-
-                <dialog class="avaliar"></dialog>
-                <div id="lista-eps"></div>
-
-                <div class="eps-pagination">
-                    <button id="btn-anterior">Previous</button>
-                    <input type="number" id="pagina-atual" value="1" min="1">
-                    <button id="btn-proxima">Next</button>
-                </div>
-            </section>
             <section class="relacionados">
-                <h2>More like this</h2>
+                <h2 data-i18n="details.moreLikeThis">More like this</h2>
 
                 <div class="recommended-list">
 
@@ -193,7 +154,7 @@
 
             <section class="cast">
                 <div class="cast-header">
-                    <h1>Cast</h1>
+                    <h1 data-i18n="details.cast">Cast</h1>
                 </div>
 
                 <div class="cast-list"></div>
@@ -205,64 +166,63 @@
     <section class="painel-aba" data-painel="episodes" hidden>
         <div class="highest-rated"></div>
         <div class="highest-rated lowest-rated"></div>
+
+        <section class="episodios">
+            <div class="eps-header">
+                <h2 data-i18n="tab.episodes">Episodes</h2>
+
+                <select name="Order" id="ordem">
+                    <option value="episodios-crescente" data-i18n="sort.aired">Aired</option>
+                    <option value="mais-avaliados" data-i18n="sort.highestScore">Highest score</option>
+                    <option value="menos-avaliados" data-i18n="sort.lowestScore">Lowest score</option>
+                </select>
+            </div>
+
+            <div class="eps-table-header">
+                <span id="num">#</span>
+                <span id="title" data-i18n="details.title">Title</span>
+                <span id="media" data-i18n="details.media">Media</span>
+                <span id="action" data-i18n="details.action">Action</span>
+            </div>
+
+            <dialog class="avaliar"></dialog>
+            <div id="lista-eps"></div>
+
+            <div class="eps-pagination">
+                <button id="btn-anterior" data-i18n="button.previous">Previous</button>
+                <input type="number" id="pagina-atual" value="1" min="1">
+                <button id="btn-proxima" data-i18n="button.next">Next</button>
+            </div>
+        </section>
     </section>
-</div>
 
  <section class="comentarios">
 
     <div class="comentarios-topo">
         <div class="comentarios-header">
             <div class="comentarios-titulo">
-                <h2>Comments</h2>
-                <span id="total-comentarios">0 Comments</span>
+                <h2 data-i18n="details.comments">Comments</h2>
+                <span id="total-comentarios" data-i18n="details.zeroComments">0 Comments</span>
             </div>
 
             <select id="ordenar">
-                <option value="mais-rencete">Most recent</option>
-                <option value="mais-curtido">Most Liked</option>
+                <option value="mais-rencete" data-i18n="sort.mostRecent">Most recent</option>
+                <option value="mais-curtido" data-i18n="sort.mostLiked">Most Liked</option>
             </select>
         </div>
 
         <div class="comentario-form">
-            <textarea id="comentario-input" placeholder="Write your comment..."></textarea>
-            <button id="btn-comentar">Post comment - WIP</button>
+            <textarea id="comentario-input" placeholder="Write your comment..." data-i18n-placeholder="comments.placeholder"></textarea>
+            <button id="btn-comentar" data-i18n="comments.post">Post comment - WIP</button>
         </div>
     </div>
-
-    <div class="comentarios-lista">
-        <div id="lista-comentarios">
-            <div class="comentario-card">
-                <div class="comentario-topo">
-                    <div class="comentario-user-area">
-                        <img src="imagens/chara.jpg" alt="Avatar" class="comentario-avatar">
-
-                        <div>
-                            <h3 class="comentario-usuario">Dumb123</h3>
-                            <span class="comentario-data">2 days ago</span>
-                        </div>
-                    </div>
-
-                    <div class="comentario-acoes">
-                        <button id="like">♡</button>
-                        <span>0</span>
-                        <button>⚑</button>
-                        <button>⋮</button>
-                    </div>
-                </div>
-
-                <p class="comentario-texto">
-                    Simply amazing. The world-building, characters, and story are on another level. Each episode leaves me eager for the next. One of the best animes I've ever watched.
-                </p>
-            </div>
-        </div>
-    </div>
-
  </section>
 
+        <script src="js/preferencias.js"></script>
         <script src="js/tenrai.js"></script>
     <script src="js/anilist.js"></script>
-    <script src="js/tmdb.js"></script>
-    <script src="js/detalhes.js?v=15"></script>
+    <script src="js/busca-sugestoes.js"></script>
+    <script src="js/detalhes.js?v=16"></script>
 </body>
 </html>
 

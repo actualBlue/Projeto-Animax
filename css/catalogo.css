@@ -39,10 +39,16 @@ body {
 }
 
 .Cabeçalho {
-   background-color: #21182b;
-   max-width: 100%;
-   padding: 18px 60px;
-   
+    max-width: 100%;
+    padding: 18px 60px;
+
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
+    background: rgba(33, 24, 43, 0.75);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(195, 181, 207, 0.12);
 }
 
 #animax {
@@ -94,8 +100,8 @@ div.nav-actions {
     width: 360px;
     height: 35px;
 
-    background-color: #30243b;
-    border: 1px solid #493956;
+    background-color: var(--roxo-escuro);
+    border: 1px solid color-mix(in srgb, var(--roxo-acento) 35%, transparent);
     
     border-radius: 4px;
     padding: 0 8px;
@@ -174,8 +180,8 @@ div.nav-actions {
     grid-template-columns: repeat(6, minmax(0, 1fr)) auto;
     align-items: end;
     gap: 12px;
-    background: #241b2e;
-    border: 1px solid #493956;
+    background: var(--roxo-escuro);
+    border: 1px solid color-mix(in srgb, var(--roxo-acento) 30%, var(--roxo-escuro));
     border-radius: 12px;
 }
 
@@ -187,7 +193,7 @@ div.nav-actions {
 }
 
 .filtro-campo label {
-    color: #c1b5cf;
+    color: var(--lavanda);
     font-size: 11px;
     line-height: 1;
     font-weight: 500;
@@ -199,12 +205,12 @@ div.nav-actions {
     height: 40px;
     padding: 0 30px 0 12px;
     appearance: none;
-    color: #f7f3ff;
-    background-color: #30243b;
+    color: var(--branco);
+    background-color: var(--roxo-quase-preto);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23a0a0a0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 11px center;
-    border: 1px solid #594669;
+    border: 1px solid color-mix(in srgb, var(--roxo-acento) 35%, var(--roxo-escuro));
     border-radius: 8px;
     font-size: 12px;
     cursor: pointer;
@@ -224,9 +230,9 @@ div.nav-actions {
     justify-content: space-between;
     gap: 10px;
     overflow: hidden;
-    color: #f7f3ff;
-    background: #30243b;
-    border: 1px solid #594669;
+    color: var(--branco);
+    background: var(--roxo-quase-preto);
+    border: 1px solid color-mix(in srgb, var(--roxo-acento) 35%, var(--roxo-escuro));
     border-radius: 8px;
     font-size: 12px;
     text-align: left;
@@ -237,13 +243,13 @@ div.nav-actions {
 
 .filtro-trigger:hover,
 .filtro-trigger[aria-expanded="true"] {
-    background: #40314c;
-    border-color: #b09ac8;
+    background: var(--ameixa);
+    border-color: var(--roxo-acento);
 }
 
 .filtro-trigger:focus-visible,
 .filtro-opcao:focus-visible {
-    outline: 2px solid #d9c6f0;
+    outline: 2px solid var(--roxo-claro);
     outline-offset: 2px;
 }
 
@@ -252,8 +258,8 @@ div.nav-actions {
     width: 8px;
     height: 8px;
     flex: 0 0 8px;
-    border-right: 1.5px solid #c1b5cf;
-    border-bottom: 1.5px solid #c1b5cf;
+    border-right: 1.5px solid var(--lavanda);
+    border-bottom: 1.5px solid var(--lavanda);
     transform: rotate(45deg) translateY(-2px);
 }
 
@@ -270,10 +276,10 @@ div.nav-actions {
     grid-auto-rows: 30px;
     gap: 4px;
     overflow-y: auto;
-    background: #241b2e;
-    border: 1px solid #594669;
+    background: var(--roxo-escuro);
+    border: 1px solid color-mix(in srgb, var(--roxo-acento) 35%, var(--roxo-escuro));
     border-radius: 8px;
-    box-shadow: 0 8px 22px #0009;
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--roxo-fundo) 72%, transparent);
 }
 
 .filtro-opcoes[hidden] {
@@ -283,9 +289,9 @@ div.nav-actions {
 .filtro-opcao {
     min-height: 30px;
     padding: 5px 9px;
-    color: #f7f3ff;
-    background: #30243b;
-    border: 1px solid #493956;
+    color: var(--branco);
+    background: var(--roxo-quase-preto);
+    border: 1px solid color-mix(in srgb, var(--roxo-acento) 24%, transparent);
     border-radius: 7px;
     font-size: 12px;
     text-align: left;
@@ -294,18 +300,18 @@ div.nav-actions {
 
 .filtro-opcao:hover,
 .filtro-opcao[aria-selected="true"] {
-    background: #493956;
-    border-color: #c1b5cf;
+    background: var(--ameixa);
+    border-color: var(--roxo-acento);
 }
 
 .filtro-campo select:hover {
-    background-color: #40314c;
-    border-color: #a88bc6;
+    background-color: var(--ameixa);
+    border-color: var(--roxo-acento);
 }
 
 .filtro-campo select:focus-visible,
 #limpar-filtros:focus-visible {
-    outline: 2px solid #d9c6f0;
+    outline: 2px solid var(--roxo-claro);
     outline-offset: 2px;
 }
 
@@ -317,9 +323,9 @@ div.nav-actions {
     justify-content: center;
     gap: 7px;
     white-space: nowrap;
-    color: #f0e9f7;
-    background: #171717;
-    border: 1px solid #555;
+    color: var(--branco);
+    background: var(--roxo-quase-preto);
+    border: 1px solid color-mix(in srgb, var(--roxo-acento) 35%, transparent);
     border-radius: 8px;
     font-size: 12px;
     cursor: pointer;
@@ -333,8 +339,8 @@ div.nav-actions {
 }
 
 #limpar-filtros:hover {
-    background: #352a40;
-    border-color: #c1b5cf;
+    background: var(--ameixa);
+    border-color: var(--roxo-acento);
 }
 
 .filtros[hidden] {
@@ -348,15 +354,15 @@ div.nav-actions {
 }
 
 #limpar-filtros {
-    color: #f7f3ff;
-    background: linear-gradient(135deg, #493956, #392744);
-    border-color: #765b8c;
+    color: var(--branco);
+    background: linear-gradient(135deg, var(--roxo-escuro), var(--ameixa));
+    border-color: color-mix(in srgb, var(--roxo-acento) 52%, transparent);
 }
 
 #limpar-filtros:hover {
-    color: #241a30;
-    background: linear-gradient(135deg, #d8c5f4, #b99ae8);
-    border-color: #d8c5f4;
+    color: var(--roxo-quase-preto);
+    background: var(--gradiente);
+    border-color: var(--roxo-claro);
 }
 
 .animes {

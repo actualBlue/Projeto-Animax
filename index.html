@@ -3,36 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Animax</title>
+    <title data-i18n="page.home">Animax</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/global.css">
     <link rel="stylesheet" href="css/cards.css">
     <link rel="shortcut icon" href="imagens/favicon.png" type="image/x-icon">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
     <header class="Cabeçalho">
 
         <nav class="navegar">
-            <a href="#" id="animax">ANIMAX</a>
+            <a href="index.html" id="animax">ANIMAX</a>
 
             <div class="search-box">
-                <input type="text" placeholder="Search animes..." >
-                <button type="button" aria-label="Search anime"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
+                <input type="text" placeholder="Search animes..." data-i18n-placeholder="search.placeholder">
+                <button type="button" aria-label="Search anime" data-i18n-aria="search.aria"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
             </div>
 
             <ul class="nav-links">
-                <a href="index.html">Home</a>
-                <a href="catalogo.html">Catalog</a>
-                <!-- <a href="chat.html">Chat</a>
-                <a href="#">My account</a> -->
+                <a href="index.html" data-i18n="nav.home">Home</a>
+                <a href="catalogo.html" data-i18n="nav.catalog">Catalog</a>
             </ul>
 
-            <div class="nav-actions">
-                <!--
-                <a href="Login/login.html"><button class="btn-login">Login</button></a>
-                <a href="Login/register.html"><button class="btn-criar">Create account</button></a>
-                -->
-            </div>
+            <select name="language" id="language-select" aria-label="Select language" data-i18n-aria="settings.language">
+                <option value="en">EN</option>
+                <option value="pt">PT</option>
+            </select>
+
+            <select name="colors" id="colors" aria-label="Select color scheme" data-i18n-aria="settings.colors">
+                <option value="animax" data-i18n="palette.animax">Noturno</option>
+                <option value="monocromatico" data-i18n="palette.monochrome">Monocromático</option>
+                <option value="portal-violeta" data-i18n="palette.portal">Violeta</option>
+                <option value="aurora-noturna" data-i18n="palette.aurora">Aurora</option>
+            </select>
+
         </nav>
     </header>
 
@@ -44,7 +49,7 @@
             <span class="tag">
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-medal preview-icon"><path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/></svg>
                   
-                <span id="ranking-banner">Featured</span>
+                <span id="ranking-banner" data-i18n="banner.featured">Featured</span>
             </span>
 
 
@@ -74,10 +79,9 @@
                 <span class="banner-ano">
 
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar preview-icon"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
-                    
+
                     <span id="ano"></span>
                 </span>
-                <span id="idade"></span>
             </div>
 
             <div class="generos" id="anime-generos"></div>
@@ -85,17 +89,18 @@
                 <p id="descricao"></p>
 
                 <div class="botoes">
-                    <button class="btn-primario" id="btn-detalhes">See details</button>
-                    <button class="btn-secundario">Favorite - WIP</button>
+                    <button class="btn-primario" id="btn-detalhes" data-i18n="button.details">See details</button>
+                    <button class="btn-secundario" data-i18n="button.favorite">Favorite - WIP</button>
             </div>
         </div>
+        <div class="banner-indicadores" id="banner-indicadores" role="group" aria-label="Featured anime" data-i18n-aria="banner.group"></div>
     </section>
 
     <section class="anime-section-trending revelar">
         <div class="section-header">
             
-            <h2 id="trend-category">Trending</h2>
-            <a href="catalogo.html?colecao=alta">See all</a>
+            <h2 id="trend-category" data-i18n="section.trending">Trending</h2>
+            <a href="catalogo.html?colecao=alta" data-i18n="button.seeAll">See all</a>
         </div>
 
         <div class="card-carousel">
@@ -109,25 +114,25 @@
         
         <div class="anime-section-news">
             <div class="section-news-header">
-                <h2 id="recent-category">Recent releases</h2>
-                <a href="catalogo.html?colecao=lancamentos">See all</a>
+                <h2 id="recent-category" data-i18n="section.recent">Recent releases</h2>
+                <a href="catalogo.html?colecao=lancamentos" data-i18n="button.seeAll">See all</a>
         </div>
 
         <div class="card-carousel">
             
                 <div class="anime-list-news" id="launch-list"></div>
             </div>
-        
+        </div>
 
     </section>
     
     <div class="rate-row revelar">
         <section class="anime-area-rate">
             <div class="section-rate-title">
-                <h2>Movies top rated</h2>
+                <h2 data-i18n="section.movies">Movies top rated</h2>
             </div>
             <div class="section-rate-link left-link">
-                <a href="catalogo.html?colecao=filmes">See all</a>
+                <a href="catalogo.html?colecao=filmes" data-i18n="button.seeAll">See all</a>
             </div>
                 <div class="anime-list-rate" id="rate-list">
             </div>
@@ -138,10 +143,10 @@
 
         <section class="anime-area-simi anime-area-parecidos">
             <div class="section-simi-title">
-                <h2>Recommended</h2>
+                <h2 data-i18n="section.recommended">Recommended</h2>
             </div>
             <div class="section-simi-link right-link">
-                <a href="catalogo.html?colecao=recomendados">See all</a>
+                <a href="catalogo.html?colecao=recomendados" data-i18n="button.seeAll">See all</a>
             </div>
             <div class="anime-list-simi" id="parecidos-list"></div>
         </section>
@@ -149,8 +154,8 @@
 
     <section class="anime-section-trending revelar">
         <div class="section-header">
-            <h2>Action</h2>
-            <a href="catalogo.html?genero=1">See all</a>
+            <h2 data-i18n="genre.action">Action</h2>
+            <a href="catalogo.html?genero=1" data-i18n="button.seeAll">See all</a>
         </div>
         <div class="card-carousel">
             <div class="anime-list" id="action-list"></div>
@@ -159,8 +164,8 @@
 
     <section class="anime-section-trending revelar">
         <div class="section-header">
-            <h2>Adventure</h2>
-            <a href="catalogo.html?genero=2">See all</a>
+            <h2 data-i18n="genre.adventure">Adventure</h2>
+            <a href="catalogo.html?genero=2" data-i18n="button.seeAll">See all</a>
         </div>
         <div class="card-carousel">
             <div class="anime-list" id="adventure-list"></div>
@@ -169,8 +174,8 @@
 
     <section class="anime-section-fantasy revelar">
         <div class="section-header">
-            <h2 id="fantasy-category">Fantasy</h2>
-            <a href="catalogo.html?genero=10">See all</a>
+            <h2 id="fantasy-category" data-i18n="genre.fantasy">Fantasy</h2>
+            <a href="catalogo.html?genero=10" data-i18n="button.seeAll">See all</a>
         </div>
         <div class="card-carousel">
             <div class="anime-list" id="fantasy-list"></div>
@@ -179,8 +184,8 @@
 
     <section class="anime-section-trending revelar">
         <div class="section-header">
-            <h2>Romance</h2>
-            <a href="catalogo.html?genero=22">See all</a>
+            <h2 data-i18n="genre.romance">Romance</h2>
+            <a href="catalogo.html?genero=22" data-i18n="button.seeAll">See all</a>
         </div>
         <div class="card-carousel">
             <div class="lista-categoria" id="romance-list"></div>
@@ -189,8 +194,8 @@
 
     <section class="anime-section-trending revelar">
         <div class="section-header">
-            <h2>Comedy</h2>
-            <a href="catalogo.html?genero=4">See all</a>
+            <h2 data-i18n="genre.comedy">Comedy</h2>
+            <a href="catalogo.html?genero=4" data-i18n="button.seeAll">See all</a>
         </div>
         <div class="card-carousel">
             <div class="anime-list" id="comedy-list"></div>
@@ -199,8 +204,8 @@
 
     <section class="anime-section-trending revelar">
         <div class="section-header">
-            <h2>Science Fiction</h2>
-            <a href="catalogo.html?genero=24">See all</a>
+            <h2 data-i18n="genre.sciFi">Science Fiction</h2>
+            <a href="catalogo.html?genero=24" data-i18n="button.seeAll">See all</a>
         </div>
         <div class="card-carousel">
             <div class="anime-list" id="sci-fi-list"></div>
@@ -209,8 +214,8 @@
 
     <section class="anime-section-trending revelar">
         <div class="section-header">
-            <h2>Horror</h2>
-            <a href="catalogo.html?genero=14">See all</a>
+            <h2 data-i18n="genre.horror">Horror</h2>
+            <a href="catalogo.html?genero=14" data-i18n="button.seeAll">See all</a>
         </div>
         <div class="card-carousel">
             <div class="anime-list" id="horror-list"></div>
@@ -219,17 +224,18 @@
 
     <section class="anime-section-trending revelar">
         <div class="section-header">
-            <h2>Sports</h2>
-            <a href="catalogo.html?genero=30">See all</a>
+            <h2 data-i18n="genre.sports">Sports</h2>
+            <a href="catalogo.html?genero=30" data-i18n="button.seeAll">See all</a>
         </div>
         <div class="card-carousel">
             <div class="anime-list" id="sports-list"></div>
         </div>
     </section>
 
+    <script src="js/preferencias.js"></script>
     <script src="js/tenrai.js"></script>
     <script src="js/anilist.js"></script>
-    <script src="js/tmdb.js"></script>
+    <script src="js/busca-sugestoes.js"></script>
     <script src="js/script.js"></script>
 </body>
 </html>

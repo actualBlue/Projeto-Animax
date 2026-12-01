@@ -1,5 +1,13 @@
+// Configuração do catálogo
 let paginaAtual = 1;
 let ultimaBusca = 0;
+let animesMostrados = null;
+let consultaAtual = null;
+let paginasApiCarregadas = 0;
+let temMaisPaginasApi = true;
+let animesElegiveisCarregados = [];
+let idsAnimesElegiveis = new Set();
+const ANIMES_POR_PAGINA = 20;
 const animesList = document.querySelector(".anime-list");
 const inputBusca = document.querySelector(".search-box input");
 const btnBusca = document.querySelector(".search-box button");
@@ -26,32 +34,33 @@ const colecao = params.get("colecao");
 
 const colecoes = {
     alta: {
-        titulo: "Trending",
-        descricao: "The anime everyone’s talking about right now.",
+        titulo: "collection.alta",
+        descricao: "collectionDescription.alta",
         rota: "/top/anime"
     },
     lancamentos: {
-        titulo: "New releases",
-        descricao: "Check out the latest anime releases.",
+        titulo: "collection.lancamentos",
+        descricao: "collectionDescription.lancamentos",
         rota: "/seasons/now"
     },
         filmes: {
-        titulo: "Highest rated films",
-        descricao: "Discover highly-rated anime films.",
+        titulo: "collection.filmes",
+        descricao: "collectionDescription.filmes",
         rota: "/top/anime",
         tipo: "movie"
     },
     recomendados: {
-        titulo: "Recommended for you",
-        descricao: "Animes recommended based on your viewing history.",
+        titulo: "collection.recomendados",
+        descricao: "collectionDescription.recomendados",
         rota: "/recommendations/anime"
     }
 };
 
 const colecaoAtual = colecoes[colecao] || null;
+// Título da coleção
 if (colecaoAtual) {
-    document.querySelector("#catalog-title").textContent = colecaoAtual.titulo;
-    document.querySelector("#description-catalog").textContent = colecaoAtual.descricao;
+    document.querySelector("#catalog-title").textContent = textoUI(colecaoAtual.titulo);
+    document.querySelector("#description-catalog").textContent = textoUI(colecaoAtual.descricao);
 }
 
 if (colecaoAtual) {
@@ -59,73 +68,135 @@ if (colecaoAtual) {
 }
 
 
-async function buscarAnimes(termo = "", pagina = 1) {
-    animesList.innerHTML = "<p class='loading'>Carregando...</p>";
-    paginaAtual = pagina;
-    const minhaBusca = ++ultimaBusca;
-
+function montarUrlBusca(termo, paginaApi) {
     const usarColecao = colecaoAtual && !termo;
-    let url;
 
     if (usarColecao) {
-        const consulta = new URLSearchParams({ limit: "20", page: String(pagina) });
-        if (colecaoAtual.tipo) consulta.set("type", colecaoAtual.tipo);
-        url = `${colecaoAtual.rota}?${consulta}`;
-    } else {
         const consulta = new URLSearchParams({
-            limit: "20",
-            page: String(pagina),
-            sfw: "false"
+            limit: String(ANIMES_POR_PAGINA),
+            page: String(paginaApi),
+            sfw: "true"
         });
+        if (colecaoAtual.tipo) consulta.set("type", colecaoAtual.tipo);
+        return `${colecaoAtual.rota}?${consulta}`;
+    }
 
-        if (termo) consulta.set("q", termo);
-        if (filtroTipo.value !== "todos") consulta.set("type", filtroTipo.value);
-        if (filtroStatus.value !== "todos") consulta.set("status", filtroStatus.value);
-        const generosSelecionados = [...filtroGenero.selectedOptions]
-            .filter(opcao => opcao.value !== "todos")
-            .map(opcao => opcao.value);
-        if (generosSelecionados.length > 0) consulta.set("genres", generosSelecionados.join(","));
-        if (filtroNota && filtroNota.value !== "todos") consulta.set("min_score", filtroNota.value);
-        if (filtroAno && filtroAno.value !== "todos") {
-            consulta.set("start_date", `${filtroAno.value}-01-01`);
-            consulta.set("end_date", `${filtroAno.value}-12-31`);
-        }
+    const consulta = new URLSearchParams({
+        limit: String(ANIMES_POR_PAGINA),
+        page: String(paginaApi),
+        sfw: "true"
+    });
 
-        if (filtroOrdem.value !== "padrao") {
-            const valor = filtroOrdem.value;
-            const corte = valor.lastIndexOf("-");
-            const coluna = valor.slice(0, corte).replace(/-/g, "_");
-            const ordem = valor.slice(corte + 1);
-            consulta.set("order_by", coluna);
-            consulta.set("sort", ordem);
-        }
+    if (termo) consulta.set("q", termo);
+    if (filtroTipo.value !== "todos") consulta.set("type", filtroTipo.value);
+    if (filtroStatus.value !== "todos") consulta.set("status", filtroStatus.value);
+    const generosSelecionados = [...filtroGenero.selectedOptions]
+        .filter(opcao => opcao.value !== "todos")
+        .map(opcao => opcao.value);
+    if (generosSelecionados.length > 0) consulta.set("genres", generosSelecionados.join(","));
+    if (filtroNota && filtroNota.value !== "todos") {
+        const [notaMinima, notaMaxima] = filtroNota.value.split("-");
+        consulta.set("min_score", notaMinima);
+        consulta.set("max_score", notaMaxima);
+    }
+    if (filtroAno && filtroAno.value !== "todos") {
+        consulta.set("start_date", `${filtroAno.value}-01-01`);
+        consulta.set("end_date", `${filtroAno.value}-12-31`);
+    }
 
-        url = `/anime?${consulta}`;
+    if (filtroOrdem.value !== "padrao") {
+        const valor = filtroOrdem.value;
+        const corte = valor.lastIndexOf("-");
+        const coluna = valor.slice(0, corte).replace(/-/g, "_");
+        const ordem = valor.slice(corte + 1);
+        consulta.set("order_by", coluna);
+        consulta.set("sort", ordem);
+    }
+
+    return `/anime?${consulta}`;
+}
+
+// Buscar animes
+async function buscarAnimes(termo = "", pagina = 1) {
+    animesList.innerHTML = `<p class="loading">${textoUI("ui.loading")}</p>`;
+    paginaAtual = pagina;
+    const minhaBusca = ++ultimaBusca;
+    const usarColecao = colecaoAtual && !termo;
+    const consultaKeyUrl = new URL(
+        montarUrlBusca(termo, 1),
+        window.location.href
+    );
+    consultaKeyUrl.searchParams.delete("page");
+    const consultaKey = consultaKeyUrl.href;
+
+    if (consultaKey !== consultaAtual) {
+        consultaAtual = consultaKey;
+        paginasApiCarregadas = 0;
+        temMaisPaginasApi = true;
+        animesElegiveisCarregados = [];
+        idsAnimesElegiveis = new Set();
     }
 
     try {
-        const json = await tenraiFetch(url);
-        if (minhaBusca !== ultimaBusca) return;
+        const quantidadeNecessaria = pagina * ANIMES_POR_PAGINA;
 
-        const resultados = usarColecao && colecao === "recomendados"
-            ? normalizarRecomendacoes(json.data)
-            : json.data;
+        while (
+            animesElegiveisCarregados.length < quantidadeNecessaria
+            && temMaisPaginasApi
+        ) {
+            const paginaApi = paginasApiCarregadas + 1;
+            const json = await tenraiFetch(montarUrlBusca(termo, paginaApi));
+            if (minhaBusca !== ultimaBusca) return;
 
-        if (usarColecao && colecao === "recomendados") {
-            await completarDadosAnimes(resultados);
+            const resultados = usarColecao && colecao === "recomendados"
+                ? normalizarRecomendacoes(json.data)
+                : json.data;
+
+            if (usarColecao && colecao === "recomendados") {
+                await completarDadosAnimes(resultados);
+            }
+
+            let metadadosAnilist = {};
+
+            try {
+                metadadosAnilist = await buscarMetadadosAnilist(
+                    resultados.map(anime => anime.mal_id)
+                );
+            } catch (erro) {
+                console.warn("Failed to load anime metadata:", erro);
+            }
+
+            if (minhaBusca !== ultimaBusca) return;
+
+            filtrarAnimesElegiveis(resultados, metadadosAnilist).forEach(anime => {
+                if (idsAnimesElegiveis.has(anime.mal_id)) return;
+                idsAnimesElegiveis.add(anime.mal_id);
+                animesElegiveisCarregados.push(anime);
+            });
+
+            paginasApiCarregadas = paginaApi;
+            temMaisPaginasApi = Boolean(json.pagination?.has_next_page)
+                && resultados.length > 0;
         }
 
-        mostrarAnimes(resultados);
-        configurarBotoes(json.pagination?.has_next_page, termo);
+        if (minhaBusca !== ultimaBusca) return;
+        const inicio = (pagina - 1) * ANIMES_POR_PAGINA;
+        mostrarAnimes(
+            animesElegiveisCarregados.slice(inicio, inicio + ANIMES_POR_PAGINA)
+        );
+        const temProximaPagina = animesElegiveisCarregados.length > quantidadeNecessaria
+            || temMaisPaginasApi;
+        configurarBotoes(temProximaPagina, termo);
 
     } catch (error) {
         if (minhaBusca !== ultimaBusca) return;
         console.error("API request failed:", error);
-        animesList.innerHTML = "<p style='color:white; text-align: center;'>Failed to load anime. Please try again in a few seconds.</p>";
+        animesList.innerHTML = `<p class="mensagem-api">${textoUI("ui.failedAnime")}</p>`;
     }
 
 }
 
+// Resultados
 function normalizarRecomendacoes(lista) {
     const vistos = new Set();
 
@@ -139,62 +210,70 @@ function normalizarRecomendacoes(lista) {
 }
 
 function mostrarAnimes(lista) {
+    animesMostrados = lista;
     animesList.innerHTML = "";
     if (!lista || lista.length === 0) {
-        animesList.innerHTML = "<p style='color:white; text-align: center;'>No anime found</p>";
+        animesList.innerHTML = `<p class="mensagem-api">${textoUI("ui.noAnime")}</p>`;
         return;
     }
 
-lista.forEach(anime => {
-    const ehFilme = String(anime.type || "").trim().toLowerCase() === "movie";
+    lista.forEach(anime => {
+        const ehFilme = String(anime.type || "").trim().toLowerCase() === "movie";
 
-    const badgeEpisodios = ehFilme ? "" : `
-                <span class="poster-eps">
-                    ${anime.episodes ?? "?"} Episodes
+        const badgeEpisodios = ehFilme ? "" : `
+                <span class="poster-eps" data-episodes="${anime.episodes ?? "?"}">
+                    ${anime.episodes ?? "?"} ${textoUI("ui.episodes")}
                 </span>`;
 
-    animesList.innerHTML += `
-        <div class="poster-card"
-             onclick="abrirDetalhes(${anime.mal_id})">
+        animesList.innerHTML += `
+            <div class="poster-card" onclick="abrirDetalhes(${anime.mal_id})">
+                <div class="poster-visual">
+                    <img
+                        src="${anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url || ""}"
+                        alt="${escaparHTML(anime.title)}"
+                    >
 
-            <div class="poster-visual">
-                <img
-                    src="${anime.images?.jpg?.large_image_url || anime.images?.jpg?.image_url || ""}"
-                    alt="${escaparHTML(anime.title)}"
-                >
+                    <span class="poster-tipo">
+                        ${escaparHTML(textoTipoAnime(anime.type))}
+                    </span>
 
-                <span class="poster-tipo">
-                    ${escaparHTML(anime.type || "—")}
-                </span>
+                    <span class="poster-nota">
+                        <svg width="20" height="20" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="2"
+                             stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true">
+                            <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/>
+                        </svg>
 
-                <span class="poster-nota">
-                    <svg width="20" height="20" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" stroke-width="2"
-                         stroke-linecap="round" stroke-linejoin="round"
-                         aria-hidden="true">
-                        <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/>
-                    </svg>
+                        ${anime.score == null ? "—" : Number(anime.score).toFixed(2)}
+                    </span>
 
-                    ${anime.score == null
-                        ? "—"
-                        : Number(anime.score).toFixed(2)}
-                </span>
+                    ${badgeEpisodios}
+                </div>
 
-                ${badgeEpisodios}
+                <div class="poster-footer">
+                    <h3>${escaparHTML(anime.title)}</h3>
+                </div>
             </div>
-
-            <div class="poster-footer">
-                <h3>${escaparHTML(anime.title)}</h3>
-            </div>
-        </div>
-    `;
-});
+        `;
+    });
 }
+
+document.addEventListener("animax-language-change", () => {
+    if (colecaoAtual) {
+        document.querySelector("#catalog-title").textContent = textoUI(colecaoAtual.titulo);
+        document.querySelector("#description-catalog").textContent = textoUI(colecaoAtual.descricao);
+    }
+
+    if (animesMostrados) mostrarAnimes(animesMostrados);
+    atualizarGatilhosFiltros();
+});
 
 function abrirDetalhes(id) {
     window.location.href = `detalhes.html?id=${id}`;
 }
 
+// Paginação
 function configurarBotoes(temProximaPagina, termo) {
     txtPagina.value = paginaAtual;
 
@@ -209,7 +288,7 @@ function configurarBotoes(temProximaPagina, termo) {
 
 txtPagina.addEventListener("keypress", (e) => {
     if (e.key === "Enter") {
-        let novaPagina = parseInt(txtPagina.value);
+        let novaPagina = parseInt(txtPagina.value, 10);
 
         if (novaPagina > 0) {
             buscarAnimes(inputBusca.value, novaPagina);
@@ -218,7 +297,7 @@ txtPagina.addEventListener("keypress", (e) => {
             txtPagina.value = paginaAtual;
         }
     }
-})
+});
 
 btnBusca.addEventListener("click", () => {
     buscarAnimes(inputBusca.value, 1);
@@ -229,9 +308,10 @@ inputBusca.addEventListener("keypress", (e) => {
 });
 
 
+// Filtros
 const filtros = [filtroGenero, filtroStatus, filtroTipo, filtroOrdem, filtroNota, filtroAno];
 filtros.forEach(el => {
-    if (el) { 
+    if (el) {
         el.addEventListener("change", () => buscarAnimes(inputBusca.value, 1));
     }
 });
@@ -256,6 +336,7 @@ if (generoUrl && [...filtroGenero.options].some(opcao => opcao.value === generoU
 }
 
 
+// Opções dos filtros
 function atualizarGatilhosFiltros() {
     filtros.forEach(filtro => {
         const gatilho = gatilhosFiltros.get(filtro);
@@ -271,7 +352,7 @@ function textoSelecionado(filtro) {
         return selecionadas.map(opcao => opcao.textContent).join(", ");
     }
 
-        return filtro.selectedOptions[0]?.textContent || "All";
+    return filtro.selectedOptions[0]?.textContent || "All";
 }
 
 function fecharOpcoes() {

@@ -1,33 +1,46 @@
-const USAR_NOTAS_MAL = true;
-
-const rotulos = {
-    10: "Peak Fiction",
-    9: "Masterpiece",
-    8: "Very Good",
-    7: "Good",
-    6: "Fine",
-    5: "Average",
-    4: "Bad",
-    3: "Very Bad",
-    2: "Horrible",
-    1: "Appalling"
-};
-
+// Nota do anime
 function rotuloDaNota(nota) {
-    if (nota < 2) return "Appalling";
-    if (nota < 3) return "Horrible";
-    if (nota < 4) return "Very Bad";
-    if (nota < 5) return "Bad";
-    if (nota < 6) return "Average";
-    if (nota < 7) return "Fine";
-    if (nota < 8) return "Good";
-    if (nota < 9) return "Very Good";
-    if (nota < 10) return "Masterpiece";
-    return "Peak Fiction";}
+    if (nota < 2) return textoUI("ui.appalling");
+    if (nota < 3) return textoUI("ui.horrible");
+    if (nota < 4) return textoUI("ui.veryBad");
+    if (nota < 5) return textoUI("ui.bad");
+    if (nota < 6) return textoUI("ui.average");
+    if (nota < 7) return textoUI("ui.fine");
+    if (nota < 8) return textoUI("ui.good");
+    if (nota < 9) return textoUI("ui.veryGood");
+    if (nota < 10) return textoUI("ui.masterpiece");
+    return textoUI("ui.peakFiction");
+}
 
+function textoStatusAnime(status) {
+    const statusTraduzidos = {
+        "Finished Airing": "ui.status.finishedAiring",
+        "Currently Airing": "ui.status.airing",
+        "Not yet aired": "ui.status.notYetAired",
+        "To Be Announced": "ui.status.toBeAnnounced"
+    };
+
+    return statusTraduzidos[status]
+        ? textoUI(statusTraduzidos[status])
+        : status ?? textoUI("ui.unknown");
+}
+
+function textoDuracaoAnime(duracao) {
+    if (!duracao) return textoUI("ui.unknown");
+    if (document.documentElement.lang !== "pt") return duracao;
+
+    return duracao
+        .replace(/\bper episode\b/gi, "por episódio")
+        .replace(/\bper ep\b/gi, "por episódio");
+}
+
+// Detalhes do anime
 const params = new URLSearchParams(window.location.search);
 const id = Number(params.get("id"));
 let animeAtual = null;
+let animesParecidosAtuais = null;
+let elencoAtual = null;
+let episodiosCarregados = false;
 
 async function carregarDetalhes() {
     
@@ -36,6 +49,14 @@ async function carregarDetalhes() {
         const dados = await tenraiFetch(`/anime/${id}/full`);
         const anime = dados.data;
         animeAtual = anime;
+
+        const abaEpisodios = document.querySelector(
+    '.aba-detalhes[data-aba="episodes"]'
+);
+
+    abaEpisodios.hidden = !anime.episodes || anime.episodes <= 0 || anime.type?.toLowerCase() === "movie";
+
+        const tipoAnime = textoTipoAnime(anime.type);
 
         const respostaStats = await tenraiFetch(`/anime/${id}/statistics`);
         mostrarDistribuicaoNotas(respostaStats.data?.scores ?? []);
@@ -46,9 +67,9 @@ async function carregarDetalhes() {
         document.querySelector("#titulo").textContent = anime.title;
         document.querySelector("#ano").textContent = anime.year ?? "---";
         document.querySelector("#tipo-banner").textContent =
-            anime.type === "Movie" ? "Filme" : anime.type ?? "—";
-        document.querySelector("#episodios").
-        textContent = `${anime.episodes ?? "?"} eps`;
+            tipoAnime;
+        document.querySelector("#episodios").textContent =
+            `${anime.episodes ?? "?"} ${textoUI("ui.episodeShort")}`;
 
         ajustarTituloGrande();
 
@@ -66,20 +87,31 @@ async function carregarDetalhes() {
             }
         }
 
-    document.querySelector(".desc-texto").textContent =
-    removerWritten(anime.synopsis);
-
     const descP = document.querySelector("#descricao");
     const descSpan = descP.querySelector(".desc-texto");
     const descBtn = descP.querySelector(".desc-btn");
+    const descricaoOriginal = removerWritten(anime.synopsis);
+    descSpan.textContent = descricaoOriginal;
     descBtn.hidden = descSpan.scrollHeight <= descSpan.clientHeight + 1;
 
-const nota = USAR_NOTAS_MAL ? anime.score : 0;
-const quantidade = USAR_NOTAS_MAL ? anime.scored_by : 0;
+    if (document.documentElement.lang === "pt" && anime.synopsis) {
+        traduzirTexto(descricaoOriginal)
+            .then(descricaoTraduzida => {
+                if (descSpan.textContent === descricaoOriginal
+                    && document.documentElement.lang === "pt") {
+                    descSpan.textContent = descricaoTraduzida;
+                    descBtn.hidden = descSpan.scrollHeight <= descSpan.clientHeight + 1;
+                }
+            })
+            .catch(erro => console.warn(`Não foi possível traduzir a sinopse de ${anime.title}:`, erro));
+    }
+
+const nota = anime.score;
+const quantidade = anime.scored_by;
 
 
         document.querySelector("#nota").textContent =
-    nota == null ? "—" : Number(nota).toLocaleString("en-US", {
+    nota == null ? "—" : Number(nota).toLocaleString(document.documentElement.lang === "pt" ? "pt-BR" : "en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
@@ -88,7 +120,9 @@ document.querySelector("#avaliacao").textContent =
     `${nota ?? "—"}`;
 
 document.querySelector("#ppl-nota").textContent =
-    `Based on ${Number(quantidade ?? 0).toLocaleString("en-US")} ratings`;
+    textoUI("ui.basedOn", {
+        count: Number(quantidade ?? 0).toLocaleString(document.documentElement.lang === "pt" ? "pt-BR" : "en-US")
+    });
 
         const destaque = document.querySelector(".destaques");
         
@@ -126,12 +160,6 @@ document.querySelector("#ppl-nota").textContent =
                 return;
             }
 
-            try {
-                const bannerTmdb = await buscarBannerPorAnime(anime);
-                if (bannerTmdb) atualizarBanner(bannerTmdb);
-            } catch (erro) {
-                console.warn(`Failed to load banner for ${anime.title}:`, erro);
-            }
         })();
 
         document.querySelector(".anime-img").innerHTML = `
@@ -143,41 +171,48 @@ document.querySelector("#ppl-nota").textContent =
 
         anime.genres.forEach((genero) => {
             generosArea.innerHTML += `
-                <span class="genero-item">${genero.name}</span>
+                <span class="genero-item">${textoTermoAnime(genero.name)}</span>
             `;
         });
 
        
-        document.querySelector("#status").textContent = anime.status ?? "Unknown";
-        document.querySelector("#tipo").textContent = anime.type ?? "Unknown";
+        document.querySelector("#status").textContent = textoStatusAnime(anime.status);
+        document.querySelector("#tipo").textContent = tipoAnime === "—"
+            ? textoUI("ui.unknown")
+            : tipoAnime;
         document.querySelector("#total-episodios").textContent = anime.episodes ?? "?";
-        document.querySelector("#duracao").textContent = anime.duration ?? "Unknown";
+        document.querySelector("#duracao").textContent = textoDuracaoAnime(anime.duration);
 
         document.querySelector("#estudio").textContent =
-            anime.studios?.map(studio => studio.name).join(", ") || "Unknown";
+            anime.studios?.map(studio => studio.name).join(", ") || textoUI("ui.unknown");
 
-        document.querySelector("#origem").textContent = anime.source ?? "Unknown";
+        document.querySelector("#origem").textContent =
+            anime.source ? textoTermoAnime(anime.source) : textoUI("ui.unknown");
 
         const formatarData = (data) => data
-            ? new Date(data).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+            ? new Date(data).toLocaleDateString(document.documentElement.lang === "pt" ? "pt-BR" : "en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric"
+            })
             : null;
         const inicio = formatarData(anime.aired?.from);
         const fim = formatarData(anime.aired?.to);
         document.querySelector("#periodo-exibicao").textContent = inicio
-            ? `${inicio} – ${fim ?? "Present"}`
-            : "Unknown";
+            ? `${inicio} – ${fim ?? textoUI("ui.present")}`
+            : textoUI("ui.unknown");
 
         const mesInicio = anime.aired?.from ? new Date(anime.aired.from).getUTCMonth() : null;
         const temporadaPorData = mesInicio === null
             ? null
-            : ["Winter", "Winter", "Spring", "Spring", "Spring", "Summer", "Summer", "Summer", "Fall", "Fall", "Fall", "Winter"][mesInicio];
+            : ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "fall", "fall", "fall", "winter"][mesInicio];
         document.querySelector("#temporada").textContent = anime.season
-            ? `${anime.season[0].toUpperCase()}${anime.season.slice(1)} ${anime.year ?? ""}`.trim()
+            ? `${textoUI(`ui.season.${anime.season}`)} ${anime.year ?? ""}`.trim()
             : temporadaPorData
-                ? `${temporadaPorData} ${anime.year ?? new Date(anime.aired.from).getUTCFullYear()}`
-                : "Unknown";
+                ? `${textoUI(`ui.season.${temporadaPorData}`)} ${anime.year ?? new Date(anime.aired.from).getUTCFullYear()}`
+                : textoUI("ui.unknown");
 
-        const nomes = (lista) => lista?.map(item => item.name).filter(Boolean).join(", ") || "Unknown";
+        const nomes = (lista) => lista?.map(item => textoTermoAnime(item.name)).filter(Boolean).join(", ") || textoUI("ui.unknown");
         document.querySelector("#generos-about").textContent = nomes(anime.genres);
         document.querySelector("#temas-about").textContent = nomes(anime.themes);
         document.querySelector("#demografia-about").textContent = nomes(anime.demographics);
@@ -186,17 +221,107 @@ document.querySelector("#ppl-nota").textContent =
     } catch (erro) {
         console.error(erro);
 
-        document.querySelector("#titulo").textContent = "Anime not found";
-        document.querySelector(".desc-texto").textContent = "The details for this anime could not be loaded";
+        document.querySelector("#titulo").textContent = textoUI("ui.notFound");
+        document.querySelector(".desc-texto").textContent = textoUI("ui.detailsUnavailable");
     }
 }
 
+// Descrição
 function removerWritten(texto) {
-    if (!texto) return "Description unavailable";
+    if (!texto) return textoUI("ui.noDescription");
 
     return texto.replace("[Written by MAL Rewrite]", "").trim();
 }
 
+function atualizarTextosDetalhes(anime) {
+    const tipoAnime = textoTipoAnime(anime.type);
+    document.querySelector("#tipo-banner").textContent = tipoAnime;
+    document.querySelector("#episodios").textContent =
+        `${anime.episodes ?? "?"} ${textoUI("ui.episodeShort")}`;
+    document.querySelector("#status").textContent = textoStatusAnime(anime.status);
+    document.querySelector("#tipo").textContent = tipoAnime === "—"
+        ? textoUI("ui.unknown")
+        : tipoAnime;
+    document.querySelector("#duracao").textContent = textoDuracaoAnime(anime.duration);
+    document.querySelector("#total-episodios").textContent = anime.episodes ?? "?";
+    document.querySelector("#origem").textContent =
+        anime.source ? textoTermoAnime(anime.source) : textoUI("ui.unknown");
+    const idioma = document.documentElement.lang === "pt" ? "pt-BR" : "en-US";
+    document.querySelector("#nota").textContent = anime.score == null
+        ? "—"
+        : Number(anime.score).toLocaleString(idioma, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    document.querySelector("#avaliacao").textContent = `${anime.score ?? "—"}`;
+    document.querySelector("#ppl-nota").textContent = textoUI("ui.basedOn", {
+        count: Number(anime.scored_by ?? 0).toLocaleString(idioma)
+    });
+    document.querySelector(".texto-nota").textContent = anime.score == null
+        ? ""
+        : rotuloDaNota(anime.score);
+
+    const formatarData = data => data
+        ? new Date(data).toLocaleDateString(document.documentElement.lang === "pt" ? "pt-BR" : "en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+        })
+        : null;
+    const inicio = formatarData(anime.aired?.from);
+    const fim = formatarData(anime.aired?.to);
+    document.querySelector("#periodo-exibicao").textContent = inicio
+        ? `${inicio} – ${fim ?? textoUI("ui.present")}`
+        : textoUI("ui.unknown");
+
+    const mesInicio = anime.aired?.from ? new Date(anime.aired.from).getUTCMonth() : null;
+    const temporadaPorData = mesInicio === null
+        ? null
+        : ["winter", "winter", "spring", "spring", "spring", "summer", "summer", "summer", "fall", "fall", "fall", "winter"][mesInicio];
+    document.querySelector("#temporada").textContent = anime.season
+        ? `${textoUI(`ui.season.${anime.season}`)} ${anime.year ?? ""}`.trim()
+        : temporadaPorData
+            ? `${textoUI(`ui.season.${temporadaPorData}`)} ${anime.year ?? new Date(anime.aired.from).getUTCFullYear()}`
+            : textoUI("ui.unknown");
+
+    const generos = anime.genres ?? [];
+    document.querySelector("#anime-generos").innerHTML = generos
+        .map(genero => `<span class="genero-item">${textoTermoAnime(genero.name)}</span>`)
+        .join("");
+
+    const nomes = lista => lista?.map(item => textoTermoAnime(item.name))
+        .filter(Boolean)
+        .join(", ") || textoUI("ui.unknown");
+    document.querySelector("#generos-about").textContent = nomes(anime.genres);
+    document.querySelector("#temas-about").textContent = nomes(anime.themes);
+    document.querySelector("#demografia-about").textContent = nomes(anime.demographics);
+    const descSpan = document.querySelector("#descricao .desc-texto");
+    const descBtn = document.querySelector("#descricao .desc-btn");
+    const descricaoOriginal = removerWritten(anime.synopsis);
+    descSpan.textContent = descricaoOriginal;
+    descBtn.hidden = descSpan.scrollHeight <= descSpan.clientHeight + 1;
+
+    if (document.documentElement.lang === "pt" && anime.synopsis) {
+        traduzirTexto(descricaoOriginal)
+            .then(descricaoTraduzida => {
+                if (descSpan.textContent === descricaoOriginal
+                    && document.documentElement.lang === "pt") {
+                    descSpan.textContent = descricaoTraduzida;
+                    descBtn.hidden = descSpan.scrollHeight <= descSpan.clientHeight + 1;
+                }
+            })
+            .catch(erro => console.warn(`Não foi possível traduzir a sinopse de ${anime.title}:`, erro));
+    }
+}
+
+document.addEventListener("animax-language-change", () => {
+    if (animeAtual) atualizarTextosDetalhes(animeAtual);
+    if (animesParecidosAtuais) mostrarParecidos(animesParecidosAtuais);
+    if (elencoAtual) mostrarCast(elencoAtual);
+    if (episodiosCarregados) mostrarEpisodios();
+});
+
+// Distribuição das notas
 function mostrarDistribuicaoNotas(notas) {
     const container = document.querySelector(".rating-distribution");
     if (!container) return;
@@ -224,11 +349,12 @@ btnDesc.addEventListener("click", () => {
     const bloco = document.querySelector("#descricao");
     const texto = bloco.querySelector(".desc-texto");
     const aberto = bloco.classList.toggle("aberto");
-    btnDesc.textContent = aberto ? "Read less" : "Read more";
+    btnDesc.textContent = textoUI(aberto ? "ui.readLess" : "ui.readMore");
 
     if (texto) texto.scrollTop = 0;
 });
 
+// Episódios
 let todosEpisodios = [];
 
 const listaEps = document.querySelector("#lista-eps");
@@ -237,111 +363,25 @@ const ordem = document.querySelector("#ordem");
 
 const btnAnterior = document.querySelector("#btn-anterior");
 const btnProximo = document.querySelector("#btn-proxima");
-const inputPagina =  document.querySelector("#pagina-atual");
+const inputPagina = document.querySelector("#pagina-atual");
 
 let paginaAtual = 1;
 
 const episodiosPorPagina = 5;
 const paginasTenraiCache = {};
 
-async function buscarEpisodiosTenrai(paginaTenrai) {
-    if (paginasTenraiCache[paginaTenrai]) return paginasTenraiCache[paginaTenrai];
-    const dados = await tenraiFetch(`/anime/${id}/episodes?page=${paginaTenrai}`);
-
-    if (!dados.data) {
-        throw new Error("Tenrai returned no episodes");
-    }
-
-    paginasTenraiCache[paginaTenrai] = dados;
-    return dados;
-}
-
-async function carregarEpisodios() {
-    try {
-        const dados = await buscarEpisodiosTenrai(1);
-
-        todosEpisodios = dados.data.map((episodio) => {
-            return {
-                numero: episodio.mal_id,
-                titulo: episodio.title || "No title",
-                media: USAR_NOTAS_MAL ? (episodio.score ?? null) : null,
-                avaliacoes: USAR_NOTAS_MAL ? null : 0
-            };
-        });
-
-        mostrarEpisodios();
-
-    } catch (erro) {
-        console.error("Failed to load episodes", erro);
-
-        listaEps.innerHTML = `
-            <p style="color: white;">Please wait a few seconds and try again.</p>
-        `;
-    }
-}
-
-async function carregarPaginaAtual() {
-    try {
-        const paginaTenrai = Math.ceil(paginaAtual / 10);
-        const dados = await buscarEpisodiosTenrai(paginaTenrai);
-
-        todosEpisodios = dados.data.map((episodio) => {
-            return {
-                numero: episodio.mal_id,
-                titulo: episodio.title || "No title",
-                media: USAR_NOTAS_MAL ? (episodio.score ?? null) : null,
-                avaliacoes: USAR_NOTAS_MAL ? null : 0
-            };
-        });
-
-        mostrarEpisodios();
-
-    } catch (erro) {
-        console.error("Failed to change page", erro);
-    }
-}
-
-function mostrarEpisodios() {
-    listaEps.innerHTML = "";
-
-    const paginaDentroDaTenrai = (paginaAtual - 1) % 10;
-
-    const inicio = paginaDentroDaTenrai * episodiosPorPagina;
-    const fim = inicio + episodiosPorPagina;
-
-    const episodiosDaPagina = todosEpisodios.slice(inicio, fim);
-
-    episodiosDaPagina.forEach((episodio) => {
-        listaEps.innerHTML += `
-            <div class="eps-row">
-                <span class="ep-num">${episodio.numero}</span>
-                <span class="ep-title">${escaparHTML(episodio.titulo)}</span>
-                <span class="ep-media">
-                    ${episodio.media == null ? "-" : Number(episodio.media).toFixed(2)}
-                </span>
-                <span class="ep-ratings">
-                    ${episodio.avaliacoes ?? "-"}
-                </span>
-                <button data-episode="${episodio.numero}" class="botao-rate">Rate</button>
-            </div>
-        `;
-    });
-
-atualizarCaixasNotas();
-
 const modal = document.querySelector(".avaliar");
 
 modal.onpointerdown = (event) => {
-
     if (event.target !== modal) return;
 
-const rect = modal.getBoundingClientRect();
+    const rect = modal.getBoundingClientRect();
 
-const clicouFora =
-    event.clientX < rect.left ||
-    event.clientX > rect.right ||
-    event.clientY < rect.top ||
-    event.clientY > rect.bottom;
+    const clicouFora =
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom;
 
     if (clicouFora) {
         fecharModal();
@@ -362,162 +402,245 @@ function fecharModal() {
     });
 }
 
-document.querySelectorAll(".botao-rate").forEach(botao => {
-    botao.addEventListener("click", () => {
-        abrirEpisodio(Number(botao.dataset.episode));
+function ordenarEpisodios(lista) {
+    if (ordem.value === "episodios-crescente") {
+        return [...lista].sort((a, b) => a.numero - b.numero);
+    }
+
+    const crescente = ordem.value === "menos-avaliados";
+
+    return [...lista].sort((a, b) => {
+        if (a.media == null && b.media == null) return 0;
+        if (a.media == null) return 1;
+        if (b.media == null) return -1;
+
+        return crescente ? a.media - b.media : b.media - a.media;
     });
-});
+}
 
 async function abrirEpisodio(numeroEpisodio) {
-        
+    let dados;
+    try {
+        dados = await tenraiFetch(`/anime/${id}/episodes/${numeroEpisodio}`);
+    } catch (erro) {
+        console.error("Failed to load episode", erro);
+        alert(textoUI("ui.rateLoadError"));
+        return;
+    }
+    const episodio = dados.data;
 
-        let dados;
-        try {
-            dados = await tenraiFetch(`/anime/${id}/episodes/${numeroEpisodio}`);
-        } catch (erro) {
-            console.error("Failed to load episode", erro);
-            alert("Could not load this episode. Please try again in a few seconds.");
-            return;
-        }
-        const episodio = dados.data;
+    const dataLancamento = episodio.aired
+        ? new Date(episodio.aired).toLocaleDateString(document.documentElement.lang === "pt" ? "pt-BR" : "en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+        })
+        : textoUI("ui.episodeDateUnavailable");
 
-        const dataLancamento = episodio.aired
-            ? new Date(episodio.aired).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year:"numeric"
-            })
-            : "Date unavailable";
+    const duracao = episodio.duration
+        ? `${Math.round(episodio.duration / 60)} min`
+        : textoUI("ui.durationUnavailable");
 
-        const duracao = episodio.duration
-            ? `${Math.round(episodio.duration / 60)} min`
-            : "Duration unavailable"
+    const imagemAnime = episodio.images?.jpg?.image_url || document.querySelector(".anime-img img").src;
 
-        const imagemAnime = episodio.images?.jpg?.image_url || document.querySelector(".anime-img img").src;
+    let sinopseCompleta = episodio?.synopsis || textoUI("ui.noDescriptionAvailable");
 
-        const sinopseCompleta = episodio?.synopsis || "No description available";
-
-        const limite = 150;
-        const trecho = sinopseCompleta.slice(0, limite);
+    const limite = 150;
+    const resumirSinopse = texto => {
+        const trecho = texto.slice(0, limite);
         const ultimoEspaco = trecho.lastIndexOf(" ");
-
-        const sinopseCurta = sinopseCompleta.length > limite
+        return texto.length > limite
             ? trecho.slice(0, ultimoEspaco > 0 ? ultimoEspaco : limite).trimEnd() + "..."
-            : sinopseCompleta;
+            : texto;
+    };
+    let sinopseCurta = resumirSinopse(sinopseCompleta);
+    let expandido = false;
 
+    modal.dataset.episode = String(numeroEpisodio);
     modal.innerHTML = `
 
-    <img src="${imagemAnime}" alt="Imagem anime" id="imagem-modal">
+    <img src="${imagemAnime}" alt="${textoUI("page.details")}" id="imagem-modal">
     <h2 id="ep-title">${escaparHTML(episodio.title)}</h2>
     <div class="ep-infos">
-    Episode ${episodio.mal_id} • ${dataLancamento} • ${duracao}
+    ${textoUI("ui.episode")} ${episodio.mal_id} • ${dataLancamento} • ${duracao}
     </div>
 
     <div id="divider"></div>
 
     <p id="ep-desc">
-    
-    <span id="ep-text">${sinopseCurta}</span>
 
-    ${
-        sinopseCompleta.length > limite
-        ? '<button id= "ver-mais" type="button">Read more</button>'
-        :""
-    }
+    <span id="ep-text">${escaparHTML(sinopseCurta)}</span>
+    <button id="ver-mais" type="button" ${sinopseCompleta.length <= limite ? "hidden" : ""}>${textoUI("ui.readMore")}</button>
     </p>
 
     <div class="final-modal">
 
         <button id="ep-anterior" type="button" ${numeroEpisodio <= 1 ? "disabled" : ""}>
-        
+
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left preview-icon"><path d="m15 18-6-6 6-6"/>
         </svg>
 
-        Previous
+        ${textoUI("button.previous")}
         </button>
 
 
-        <form action="" class="form-rate">
-        <label for="irate""></label>
-
+        <form class="form-rate">
         <div class="rate-input">
-            <input type="number" name="rate" id="irate" min="0" max="10" step="0.1" required placeholder="?"></input>
-            <button type="submit" id="send-rate">Rate
-            Episode</button>
+            <input type="number" name="rate" id="irate" min="0" max="10" step="0.1" required placeholder="?">
+            <button type="submit" id="send-rate">${textoUI("ui.rateEpisode")}</button>
         </div>
     </form>
 
         <button id="ep-proximo" type="button"
             ${animeAtual?.episodes && numeroEpisodio >= Number(animeAtual.episodes) ? "disabled" : ""}>
-            Next
+            ${textoUI("button.next")}
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-right preview-icon"><path d="m9 18 6-6-6-6"/>
             </svg>
-            
+
         </button>
 
 
-        <button id="fechar" type="button" aria-label="Close dialog">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>        
+        <button id="fechar" type="button" aria-label="${textoUI("ui.close")}">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x preview-icon"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
     </div>
 `;
 
-// Imagem do episódio atual
-const imagemModalAtual = modal.querySelector("#imagem-modal");
-buscarImagemEpisodioTmdb(animeAtual, episodio)
-    .then(url => {
-        if (!url || !imagemModalAtual.isConnected) return;
-        const imagem = new Image();
-        imagem.onload = () => {
-            if (imagemModalAtual.isConnected) imagemModalAtual.src = url;
-        };
-        imagem.src = url;
-    })
-    .catch(erro => console.warn("Could not load the episode image:", erro));
-
-const sinopse = document.getElementById("ep-text");
-const btnVerMais = document.getElementById("ver-mais");
-
-if (btnVerMais) {
-    let expandido = false;
+    const sinopse = document.getElementById("ep-text");
+    const btnVerMais = document.getElementById("ver-mais");
 
     btnVerMais.addEventListener("click", () => {
-
-        if (!expandido) {
-            sinopse.textContent = sinopseCompleta;
-            btnVerMais.textContent = "Read less";
-
-        } else {
-            sinopse.textContent = sinopseCurta;
-            btnVerMais.textContent = "Read more";
-        }
-
         expandido = !expandido;
+        sinopse.textContent = expandido ? sinopseCompleta : sinopseCurta;
+        btnVerMais.textContent = textoUI(expandido ? "ui.readLess" : "ui.readMore");
     });
-}
 
-document.getElementById("fechar").addEventListener("click", () =>{
-    fecharModal();
-});
+    document.getElementById("fechar").addEventListener("click", () => {
+        fecharModal();
+    });
 
-document.getElementById("ep-anterior").addEventListener("click", () => {
-    abrirEpisodio(numeroEpisodio - 1);
-});
+    document.getElementById("ep-anterior").addEventListener("click", () => {
+        abrirEpisodio(numeroEpisodio - 1);
+    });
 
-document.getElementById("ep-proximo").addEventListener("click", () => {
-    abrirEpisodio(numeroEpisodio + 1);
-});
+    document.getElementById("ep-proximo").addEventListener("click", () => {
+        abrirEpisodio(numeroEpisodio + 1);
+    });
+
+    modal.querySelector(".form-rate").addEventListener("submit", (evento) => {
+        evento.preventDefault();
+    });
 
     if (!modal.open) {
-    modal.showModal();
-    document.documentElement.style.overflow = "hidden";
-    };
-};
-        inputPagina.value = paginaAtual;
+        modal.showModal();
+        document.documentElement.style.overflow = "hidden";
+    }
 
-        btnAnterior.disabled = paginaAtual === 1;
+    if (document.documentElement.lang === "pt" && episodio.synopsis) {
+        traduzirTexto(episodio.synopsis)
+            .then(descricaoTraduzida => {
+                if (!modal.open || modal.dataset.episode !== String(numeroEpisodio)) return;
+                sinopseCompleta = descricaoTraduzida;
+                sinopseCurta = resumirSinopse(descricaoTraduzida);
+                sinopse.textContent = expandido ? sinopseCompleta : sinopseCurta;
+                btnVerMais.hidden = sinopseCompleta.length <= limite;
+            })
+            .catch(erro => console.warn(`Não foi possível traduzir a sinopse do episódio ${numeroEpisodio}:`, erro));
+    }
+}
 
-        btnProximo.disabled = episodiosDaPagina.length < episodiosPorPagina;
+listaEps.addEventListener("click", (evento) => {
+    const botao = evento.target.closest(".botao-rate");
+    if (botao) abrirEpisodio(Number(botao.dataset.episode));
+});
+
+async function buscarEpisodiosTenrai(paginaTenrai) {
+    if (paginasTenraiCache[paginaTenrai]) return paginasTenraiCache[paginaTenrai];
+    const dados = await tenraiFetch(`/anime/${id}/episodes?page=${paginaTenrai}`);
+
+    if (!dados.data) {
+        throw new Error("Tenrai returned no episodes");
+    }
+
+    paginasTenraiCache[paginaTenrai] = dados;
+    return dados;
+}
+
+async function carregarEpisodios() {
+    try {
+        const dados = await buscarEpisodiosTenrai(1);
+
+        todosEpisodios = dados.data.map((episodio) => {
+            return {
+                numero: episodio.mal_id,
+                titulo: episodio.title || textoUI("ui.noEpisodeTitle"),
+                media: episodio.score ?? null,
+                avaliacoes: null
+            };
+        });
+
+        episodiosCarregados = true;
+        mostrarEpisodios();
+
+    } catch (erro) {
+        console.error("Failed to load episodes", erro);
+
+        listaEps.innerHTML = `
+            <p class="mensagem-api">${textoUI("ui.episodeLoadError")}</p>
+        `;
+    }
+}
+
+async function carregarPaginaAtual() {
+    try {
+        const paginaTenrai = Math.ceil(paginaAtual / 10);
+        const dados = await buscarEpisodiosTenrai(paginaTenrai);
+
+        todosEpisodios = dados.data.map((episodio) => {
+            return {
+                numero: episodio.mal_id,
+                titulo: episodio.title || textoUI("ui.noEpisodeTitle"),
+                media: episodio.score ?? null,
+                avaliacoes: null
+            };
+        });
+
+        episodiosCarregados = true;
+        mostrarEpisodios();
+
+    } catch (erro) {
+        console.error("Failed to change page", erro);
+    }
+}
+
+function mostrarEpisodios() {
+    listaEps.innerHTML = "";
+
+    const paginaDentroDaTenrai = (paginaAtual - 1) % 10;
+
+    const inicio = paginaDentroDaTenrai * episodiosPorPagina;
+    const fim = inicio + episodiosPorPagina;
+
+    const episodiosDaPagina = ordenarEpisodios(todosEpisodios).slice(inicio, fim);
+
+    episodiosDaPagina.forEach((episodio) => {
+        listaEps.innerHTML += `
+            <div class="eps-row">
+                <span class="ep-num">${episodio.numero}</span>
+                <span class="ep-title">${escaparHTML(episodio.titulo)}</span>
+                <span class="ep-media">
+                    ${episodio.media == null ? "-" : Number(episodio.media).toFixed(2)}
+                </span>
+                <button data-episode="${episodio.numero}" class="botao-rate">${textoUI("ui.rating")}</button>
+            </div>
+        `;
+    });
+
+    atualizarCaixasNotas();
+
+    inputPagina.value = paginaAtual;
+    btnAnterior.disabled = paginaAtual === 1;
+    btnProximo.disabled = episodiosDaPagina.length < episodiosPorPagina;
 }
 
 btnAnterior.addEventListener("click", async () => {
@@ -542,50 +665,62 @@ inputPagina.addEventListener("change", async () => {
     paginaAtual = paginaDigitada;
 
     await carregarPaginaAtual();
-})
+});
+
+ordem.addEventListener("change", () => {
+    paginaAtual = 1;
+    mostrarEpisodios();
+});
 
 carregarEpisodios();
 }
 
+// Animes relacionados
 async function carregarParecidos(animeAtual) {
-   try {
-    const generos = animeAtual.genres ?? [];
-    const generosIds = generos
-        .map(genero => genero.mal_id)
-        .join(",");
+    try {
+        const generos = animeAtual.genres ?? [];
+        const generosIds = generos
+            .map(genero => genero.mal_id)
+            .join(",");
 
-    if (!generosIds) {
-        throw new Error("This anime has no genres to find similar titles");
-    }
+        if (!generosIds) {
+            throw new Error("This anime has no genres to find similar titles");
+        }
 
-    const dados = await tenraiFetch(`/anime?genres=${generosIds}&order_by=score&sort=desc&limit=25&sfw=true`);
+        const dados = await tenraiFetch(
+            `/anime?genres=${generosIds}&order_by=score&sort=desc&limit=25&sfw=true`
+        );
 
-     if (!dados.data) {
+        if (!dados.data) {
             throw new Error("Tenrai returned no similar anime");
         }
 
-    const generosAtuais = new Set(generos.map(genero => genero.mal_id));
-    const parecidos = dados.data
-        .filter(anime => anime.mal_id !== animeAtual.mal_id)
-        .sort((a, b) => {
-            const coincidenciasA = (a.genres ?? []).filter(genero => generosAtuais.has(genero.mal_id)).length;
-            const coincidenciasB = (b.genres ?? []).filter(genero => generosAtuais.has(genero.mal_id)).length;
-            return coincidenciasB - coincidenciasA || (b.score ?? 0) - (a.score ?? 0);
-        })
-        .slice(0, 4);
+        const generosAtuais = new Set(generos.map(genero => genero.mal_id));
+        const parecidos = dados.data
+            .filter(anime => anime.mal_id !== animeAtual.mal_id)
+            .sort((a, b) => {
+                const coincidenciasA = (a.genres ?? [])
+                    .filter(genero => generosAtuais.has(genero.mal_id)).length;
+                const coincidenciasB = (b.genres ?? [])
+                    .filter(genero => generosAtuais.has(genero.mal_id)).length;
+                return coincidenciasB - coincidenciasA || (b.score ?? 0) - (a.score ?? 0);
+            })
+            .slice(0, 4);
 
-    mostrarParecidos(parecidos);
-
+        animesParecidosAtuais = parecidos;
+        mostrarParecidos(parecidos);
     } catch (erro) {
-        console.error("Failed to load similar anime:", erro)
-        }
+        console.error("Failed to load similar anime:", erro);
     }
+}
 
+// Elenco
 async function carregarCast() {
     try {
         const resposta = await tenraiFetch(`/anime/${id}/characters`);
         const elenco = (resposta.data ?? []).slice(0, 24);
 
+        elencoAtual = elenco;
         mostrarCast(elenco);
     } catch (erro) {
         console.error("Failed to load cast:", erro);
@@ -597,7 +732,7 @@ function mostrarCast(elenco) {
     if (!lista) return;
 
     if (!elenco.length) {
-        lista.innerHTML = `<p class="cast-vazio">No cast information available.</p>`;
+        lista.innerHTML = `        <p class="cast-vazio">${textoUI("ui.noCast")}</p>`;
         return;
     }
 
@@ -613,7 +748,7 @@ function mostrarCast(elenco) {
                 <img src="${personagem.images?.jpg?.image_url ?? ""}" alt="${escaparHTML(personagem.name ?? "")}" class="cast-avatar">
 
                 <span class="cast-nome">${escaparHTML(personagem.name ?? "—")}</span>
-                ${dublador ? `<span class="cast-dublador">VA: ${escaparHTML(dublador.person?.name ?? "")}</span>` : ""}
+                ${dublador ? `                <span class="cast-dublador">${textoUI("ui.voiceActor")}: ${escaparHTML(dublador.person?.name ?? "")}</span>` : ""}
             </div>
         `;
     });
@@ -634,7 +769,7 @@ function mostrarParecidos(animes) {
 
                 <div class="recommended-info">
                     <h3>${escaparHTML(anime.title)}</h3>
-                    <p>${anime.type ?? "Anime"} · ${anime.year ?? "---"} · ${anime.episodes ?? "?"} eps · ★ ${anime.score == null ? "—" : Number(anime.score).toFixed(2)}</p>
+                    <p>${textoTipoAnime(anime.type) || "Anime"} · ${anime.year ?? "---"} · ${anime.episodes ?? "?"} ${textoUI("ui.episodeShort")} · ★ ${anime.score == null ? "—" : Number(anime.score).toFixed(2)}</p>
                 </div>
            </div>
         `;
@@ -644,10 +779,7 @@ function mostrarParecidos(animes) {
 const searchInput = document.querySelector(".search-box input");
 const searchButton = document.querySelector(".search-box button");
 
-const painelEpisodios = document.querySelector('[data-painel="episodes"]');
-const secaoEpisodios = document.querySelector(".area-detalhes .episodios");
-if (painelEpisodios && secaoEpisodios) painelEpisodios.append(secaoEpisodios);
-
+// Abas e busca
 document.querySelectorAll(".aba-detalhes").forEach(botao => {
     botao.addEventListener("click", () => {
         const abaSelecionada = botao.dataset.aba;
@@ -680,10 +812,11 @@ searchInput.addEventListener("keydown", (evento) => {
     }
 });
 
+// Notas dos episódios
 function montarCaixaNotas(titulo, episodios) {
     if (!episodios.length) {
         return `<span class="highest-titulo">${escaparHTML(titulo)}</span>
-                <p class="highest-vazio">Nenhum episódio com nota ainda.</p>`;
+                <p class="highest-vazio">${textoUI("ui.noRatedEpisodes")}</p>`;
     }
 
     return `
@@ -713,6 +846,6 @@ function atualizarCaixasNotas() {
         .sort((a, b) => a.media - b.media)
         .slice(0, 4);
 
-    boxEsquerda.innerHTML = montarCaixaNotas("Highest rated", maiores);
-    boxDireita.innerHTML = montarCaixaNotas("Lowest rated", menores);
+    boxEsquerda.innerHTML = montarCaixaNotas(textoUI("ui.highestRated"), maiores);
+    boxDireita.innerHTML = montarCaixaNotas(textoUI("ui.lowestRated"), menores);
 }
