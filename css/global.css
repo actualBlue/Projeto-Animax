@@ -3,6 +3,11 @@
 :root {
     --fonte-texto: 'Inter', Arial, sans-serif;
     --fonte-titulo: 'Outfit', Arial, sans-serif;
+    --roxo-acento: #b99ae8;
+    --roxo-claro: #d8c5f4;
+    --ameixa: #392744;
+    --rosa-suave: #d6a6c7;
+    --dourado-suave: #e7c78b;
 }
 
 body {
@@ -33,7 +38,7 @@ h1, h2, h3, h4, h5, h6, #animax {
 html {
     scrollbar-gutter: stable;
     scrollbar-width: thin;
-    scrollbar-color: #555 #0e0e0e;
+    scrollbar-color: #765b8c #241b2e;
 }
 
 html::-webkit-scrollbar {
@@ -41,14 +46,159 @@ html::-webkit-scrollbar {
 }
 
 html::-webkit-scrollbar-track {
-    background: #181818;
+    background: #241b2e;
 }
 
 html::-webkit-scrollbar-thumb {
-    background: #555;
+    background: #765b8c;
     border-radius: 8px;
 }
 
 html::-webkit-scrollbar-thumb:hover {
-    background: #777;
+    background: #a88bc6;
+}
+
+body {
+    background-color: var(--roxo-fundo, #241b2e);
+    background-image: radial-gradient(ellipse at 50% -22%, rgba(119, 75, 151, 0.2), transparent 58%);
+}
+
+.Cabeçalho {
+    background: linear-gradient(105deg, #21182b 0%, #302039 58%, #38243c 100%);
+    border-bottom: 1px solid rgba(185, 154, 232, 0.22);
+}
+
+#animax {
+    color: var(--roxo-claro);
+    text-shadow: 0 0 22px rgba(185, 154, 232, 0.24);
+}
+
+.nav-links > a {
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    transition: color .18s ease, text-decoration-color .18s ease;
+}
+
+.nav-links > a:hover,
+.nav-links > a:focus-visible {
+    color: var(--roxo-claro);
+    text-decoration-color: var(--roxo-acento);
+}
+
+.search-box:focus-within {
+    border-color: var(--roxo-acento);
+    box-shadow: 0 0 0 3px rgba(185, 154, 232, 0.13);
+}
+
+.nav-actions > a > .btn-login,
+.nav-actions > a > .btn-criar,
+div.botoes > .btn-primario,
+div.botoes > .btn-secundario {
+    transition: transform .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+.nav-actions > a > .btn-login {
+    border-color: rgba(185, 154, 232, 0.58);
+}
+
+.nav-actions > a > .btn-login:hover,
+div.botoes > .btn-secundario:hover {
+    background-color: var(--ameixa);
+    border-color: var(--roxo-acento);
+    box-shadow: 0 5px 18px rgba(137, 92, 171, 0.2);
+    transform: translateY(-1px);
+}
+
+.nav-actions > a > .btn-criar,
+div.botoes > .btn-primario {
+    color: #241a30;
+    background: linear-gradient(135deg, #d8c5f4, #b99ae8);
+    box-shadow: 0 5px 18px rgba(137, 92, 171, 0.22);
+}
+
+.nav-actions > a > .btn-criar:hover,
+div.botoes > .btn-primario:hover {
+    background: linear-gradient(135deg, #e4d7f7, #c5a9ed);
+    box-shadow: 0 7px 22px rgba(137, 92, 171, 0.32);
+    transform: translateY(-1px);
+}
+
+div.botoes > .btn-secundario {
+    border: 1px solid rgba(185, 154, 232, 0.4);
+}
+
+section.destaques {
+    border-bottom: 1px solid rgba(185, 154, 232, 0.3);
+}
+
+.section-header h2,
+.section-news-header h2,
+.section-rate-title h2,
+.section-simi-title h2,
+.catalog-header {
+    text-shadow: 0 0 24px rgba(185, 154, 232, 0.16);
+}
+
+#limpar-filtros {
+    color: #f7f3ff;
+    background: linear-gradient(135deg, #493956, #392744);
+    border-color: #765b8c;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.06);
+}
+
+#limpar-filtros:hover {
+    color: #241a30;
+    background: linear-gradient(135deg, #d8c5f4, #b99ae8);
+    border-color: #d8c5f4;
+    box-shadow: 0 5px 18px rgba(137, 92, 171, 0.24);
+}
+
+.filtro-campo select:hover,
+.filtro-trigger:hover,
+.filtro-trigger[aria-expanded="true"] {
+    border-color: var(--roxo-acento);
+}
+
+.filtro-opcao[aria-selected="true"] {
+    background: #493956;
+    border-color: var(--roxo-acento);
+}
+
+.filtro-opcoes {
+    box-shadow: 0 10px 26px rgba(12, 7, 17, 0.42), 0 0 0 1px rgba(185, 154, 232, 0.08);
+}
+
+main button:not(.btn-login):not(.btn-criar) {
+    border-color: rgba(185, 154, 232, 0.48);
+}
+
+main button:not(.btn-login):not(.btn-criar):hover {
+    border-color: var(--roxo-acento);
+}
+
+.input-group input:focus,
+.code-box input:focus {
+    border-color: var(--roxo-acento);
+    box-shadow: 0 0 0 3px rgba(185, 154, 232, 0.14);
+}
+
+.poster-tipo,
+.poster-eps {
+    background: rgba(36, 27, 46, 0.9);
+    border: 1px solid rgba(185, 154, 232, 0.24);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline-color: var(--roxo-acento);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+    }
 }

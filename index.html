@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Animax</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/cards.css">
     <link rel="shortcut icon" href="imagens/favicon.png" type="image/x-icon">
 </head>
 <body>
@@ -16,19 +17,21 @@
 
             <div class="search-box">
                 <input type="text" placeholder="Search animes..." >
-                <button type="button" aria-label="Buscar animes"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
+                <button type="button" aria-label="Search anime"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search preview-icon" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></button>
             </div>
 
             <ul class="nav-links">
                 <a href="index.html">Home</a>
                 <a href="catalogo.html">Catalog</a>
-                <a href="chat.html">Chat</a>
-                <a href="#">My account</a>
+                <!-- <a href="chat.html">Chat</a>
+                <a href="#">My account</a> -->
             </ul>
 
             <div class="nav-actions">
+                <!--
                 <a href="Login/login.html"><button class="btn-login">Login</button></a>
                 <a href="Login/register.html"><button class="btn-criar">Create account</button></a>
+                -->
             </div>
         </nav>
     </header>
@@ -83,7 +86,7 @@
 
                 <div class="botoes">
                     <button class="btn-primario" id="btn-detalhes">See details</button>
-                    <button class="btn-secundario">Favorite</button>
+                    <button class="btn-secundario">Favorite - WIP</button>
             </div>
         </div>
     </section>
@@ -92,7 +95,7 @@
         <div class="section-header">
             
             <h2 id="trend-category">Trending</h2>
-            <a href="#">See all</a>
+            <a href="catalogo.html?colecao=alta">See all</a>
         </div>
 
         <div class="card-carousel">
@@ -107,7 +110,7 @@
         <div class="anime-section-news">
             <div class="section-news-header">
                 <h2 id="recent-category">Recent releases</h2>
-                <a href="#">See all</a>
+                <a href="catalogo.html?colecao=lancamentos">See all</a>
         </div>
 
         <div class="card-carousel">
@@ -124,7 +127,7 @@
                 <h2>Movies top rated</h2>
             </div>
             <div class="section-rate-link left-link">
-                <a href="#">See all</a>
+                <a href="catalogo.html?colecao=filmes">See all</a>
             </div>
                 <div class="anime-list-rate" id="rate-list">
             </div>
@@ -138,37 +141,97 @@
                 <h2>Recommended</h2>
             </div>
             <div class="section-simi-link right-link">
-                <a href="#">See all</a>
+                <a href="catalogo.html?colecao=recomendados">See all</a>
             </div>
             <div class="anime-list-simi" id="parecidos-list"></div>
         </section>
     </div>
 
+    <section class="anime-section-trending revelar">
+        <div class="section-header">
+            <h2>Action</h2>
+            <a href="catalogo.html?genero=1">See all</a>
+        </div>
+        <div class="card-carousel">
+            <div class="anime-list" id="action-list"></div>
+        </div>
+    </section>
+
+    <section class="anime-section-trending revelar">
+        <div class="section-header">
+            <h2>Adventure</h2>
+            <a href="catalogo.html?genero=2">See all</a>
+        </div>
+        <div class="card-carousel">
+            <div class="anime-list" id="adventure-list"></div>
+        </div>
+    </section>
+
     <section class="anime-section-fantasy revelar">
-    <div class="section-header">
-        <h2 id="fantasy-category">Fantasy</h2>
-        <a href="#">See all</a>
-    </div>
+        <div class="section-header">
+            <h2 id="fantasy-category">Fantasy</h2>
+            <a href="catalogo.html?genero=10">See all</a>
+        </div>
+        <div class="card-carousel">
+            <div class="anime-list" id="fantasy-list"></div>
+        </div>
+    </section>
 
-    <div class="card-carousel">
-        <div class="anime-list" id="fantasy-list"></div>
-    </div>
-</section>
+    <section class="anime-section-trending revelar">
+        <div class="section-header">
+            <h2>Romance</h2>
+            <a href="catalogo.html?genero=22">See all</a>
+        </div>
+        <div class="card-carousel">
+            <div class="lista-categoria" id="romance-list"></div>
+        </div>
+    </section>
 
-<section class="anime-section-trending revelar">
-    <div class="section-header">
-        <h2>Romance</h2>
-        <a href="#">See all</a>
-    </div>
+    <section class="anime-section-trending revelar">
+        <div class="section-header">
+            <h2>Comedy</h2>
+            <a href="catalogo.html?genero=4">See all</a>
+        </div>
+        <div class="card-carousel">
+            <div class="anime-list" id="comedy-list"></div>
+        </div>
+    </section>
 
-    <div class="card-carousel">
-        <div class="lista-categoria" id="romance-list"></div>
-    </div>
-</section>
-    
+    <section class="anime-section-trending revelar">
+        <div class="section-header">
+            <h2>Science Fiction</h2>
+            <a href="catalogo.html?genero=24">See all</a>
+        </div>
+        <div class="card-carousel">
+            <div class="anime-list" id="sci-fi-list"></div>
+        </div>
+    </section>
+
+    <section class="anime-section-trending revelar">
+        <div class="section-header">
+            <h2>Horror</h2>
+            <a href="catalogo.html?genero=14">See all</a>
+        </div>
+        <div class="card-carousel">
+            <div class="anime-list" id="horror-list"></div>
+        </div>
+    </section>
+
+    <section class="anime-section-trending revelar">
+        <div class="section-header">
+            <h2>Sports</h2>
+            <a href="catalogo.html?genero=30">See all</a>
+        </div>
+        <div class="card-carousel">
+            <div class="anime-list" id="sports-list"></div>
+        </div>
+    </section>
+
     <script src="js/tenrai.js"></script>
     <script src="js/anilist.js"></script>
     <script src="js/tmdb.js"></script>
     <script src="js/script.js"></script>
 </body>
 </html>
+
+

@@ -60,16 +60,16 @@ async function _tenraiBuscar(url) {
 
             const erro = new Error(`Tenrai HTTP ${r.status}`);
             erro.status = r.status;
-            if (r.status === 429 || r.status >= 500) {      // Tenta novamente
+            if (r.status === 429 || r.status >= 500) {
                 ultimoErro = erro;
                 const ra = Number(r.headers.get("Retry-After"));
                 await _esperar(ra > 0 ? ra * 1000 : 1000 * 2 ** t);
                 continue;
             }
-            throw erro;                                       // Erro da requisição
+            throw erro;
         } catch (e) {
             if (e.status && e.status !== 429 && e.status < 500) throw e;
-            ultimoErro = e;                                   // Falha de rede
+            ultimoErro = e;
             await _esperar(1000 * 2 ** t);
         }
     }
@@ -101,7 +101,7 @@ async function tenraiFetch(caminho, opcoes = {}) {
             try {
                 sessionStorage.setItem(chave, JSON.stringify({ t: Date.now(), d }));
             } catch (e) {
-                _tenraiLimparCache();      // Limpa o cache cheio
+                _tenraiLimparCache();
             }
             return d;
         })

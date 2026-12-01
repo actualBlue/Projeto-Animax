@@ -18,21 +18,21 @@ body {
     width: 100%;
     max-width: 100%;
     overflow-x: hidden;
-    background-color: var(--cinzafundo);
+    background-color: var(--roxo-fundo);
 
 }
 
 :root {
-    --branco: #ffffff;
-    --preto: #0e0e0e;
-    --cinza: #8a8a8a;
-    --cinzaescuro: #292929;
-    --cinzafundo: #181818;
+    --branco: #f7f3ff;
+    --roxo-quase-preto: #21182b;
+    --lavanda: #c1b5cf;
+    --roxo-escuro: #352a40;
+    --roxo-fundo: #241b2e;
 }
 
 /* Cabeçalho */
 .Cabeçalho {
-    background-color: #0e0e0e;
+    background-color: #21182b;
     max-width: 100%;
     padding: 18px 60px;
 
@@ -82,8 +82,8 @@ div.nav-actions {
     width: 360px;
     height: 35px;
 
-    background-color: #1f1f1f;
-    border: 1px solid #2b2b2b;
+    background-color: #30243b;
+    border: 1px solid #493956;
 
     border-radius: 4px;
     padding: 0 8px;
@@ -95,18 +95,18 @@ div.nav-actions {
     background: transparent;
     border: none;
     outline: none;
-    color: white;
+    color: #f7f3ff;
     font-size: 12px;
 }
 
 .search-box input::placeholder {
-    color: var(--cinza);
+    color: var(--lavanda);
 }
 
 .search-box button {
     background: transparent;
     border: none;
-    color: var(--cinza);
+    color: var(--lavanda);
     cursor: pointer;
     font-size: 14px;
     padding: 0;
@@ -122,11 +122,11 @@ div.nav-actions {
 }
 
 .nav-actions > a > .btn-login {
-    background-color: var(--preto);
+    background-color: var(--roxo-quase-preto);
     color: var(--branco);
 
     border-radius: 6px;
-    border: 1px solid var(--cinza);
+    border: 1px solid var(--lavanda);
     height: 34px;
     width: 85px;
 
@@ -135,7 +135,7 @@ div.nav-actions {
 
 .nav-actions > a > .btn-criar {
     background-color: var(--branco);
-    color: var(--preto);
+    color: var(--roxo-quase-preto);
 
     border-radius: 6px;
 
@@ -148,13 +148,14 @@ div.nav-actions {
 /* Banner destaque */
 
 section.destaques {
-    height: 510px;
+    height: 434px;
     width: 100%;
 
     margin: auto;
 
     position: relative;
 
+    background-color: var(--roxo-fundo);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -196,7 +197,8 @@ section.destaques > .content {
 
 span.tag {
     color: var(--branco);
-    background-color: rgba(68, 67, 67, 0.55);
+    background-color: rgba(57, 39, 68, 0.76);
+    border: 1px solid rgba(185, 154, 232, 0.24);
     border-radius: 7px;
 
     width: 165px;
@@ -214,7 +216,7 @@ span.tag {
 h1#titulo {
     position: static;
 
-    color: white;
+    color: #f7f3ff;
     font-size: clamp(30px, 2.6vw, 42px);
     line-height: 1.12;
     width: min(100%, 660px);
@@ -228,7 +230,7 @@ h1#titulo {
     align-items: center;
     gap: 10px 16px;
 
-    color: lightgray;
+    color: #d8cfe0;
     font-size: 16px;
 
     flex-wrap: wrap;
@@ -237,7 +239,7 @@ h1#titulo {
 }
 
 #tipo-banner {
-    background-color: #1f1f1f;
+    background-color: #30243b;
     min-width: 40px;
     padding: 5px 8px;
 
@@ -282,7 +284,7 @@ div.generos {
 }
 
 .genero-item {
-    background-color: var(--cinzaescuro);
+    background-color: var(--roxo-escuro);
     color: var(--branco);
 
     min-width: 65px;
@@ -311,7 +313,6 @@ div.generos {
     color: var(--branco);
     text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
 
-    color: var(--cinza);
 }
 
 div.botoes {
@@ -330,7 +331,7 @@ div.botoes > .btn-primario {
     border-radius: 9px;
 
     border: none;
-    box-shadow: 0px 1px 4px 1px var(--cinza);
+    box-shadow: 0px 1px 4px 1px var(--lavanda);
 
     outline: none;
     appearance: none;
@@ -341,7 +342,7 @@ div.botoes > .btn-primario {
 }
 
 div.botoes > .btn-secundario {
-    background-color: var(--cinzaescuro);
+    background-color: var(--roxo-escuro);
     color: var(--branco);
 
     height: 50px;
@@ -350,7 +351,7 @@ div.botoes > .btn-secundario {
     border-radius: 9px;
 
     border: none;
-    box-shadow: 0px 1px 4px 1px var(--cinzaescuro);
+    box-shadow: 0px 1px 4px 1px var(--roxo-escuro);
     outline: none;
     appearance: none;
     -webkit-appearance: none;
@@ -395,7 +396,7 @@ body > section:last-of-type {
 .section-news-header a,
 .section-rate-link a,
 .section-simi-link a {
-    color: var(--cinza);
+    color: var(--lavanda);
     text-decoration: underline;
     text-decoration-color: var(--branco);
     text-underline-offset: 5px;
@@ -433,7 +434,7 @@ body > section:last-of-type {
     position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    align-items: stretch;
     gap: 48px;
     width: 95%;
     margin: 40px auto 0;
@@ -442,22 +443,27 @@ body > section:last-of-type {
 .rate-row::before {
     content: "";
     position: absolute;
-    top: 80px;
+    top: 0;
+    bottom: 0;
     left: 50%;
+    transform: translateX(-50%);
     width: 1px;
-    height: 240px;
-    background: var(--cinza);
+    background: var(--lavanda);
     opacity: 0.5;
+    pointer-events: none;
 }
 
 .anime-area-rate,
 .anime-area-parecidos {
     min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .anime-list-rate,
 .anime-list-simi {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1;
 }
 
 .section-rate-title,
@@ -484,90 +490,13 @@ body > section:last-of-type {
 }
 
 /* Cards */
-.poster-card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    background: var(--preto);
-    border: none;
-    border-radius: 8px;
-    overflow: hidden;
-    cursor: pointer;
-    transition: transform 0.2s ease;
-}
 
-.poster-card:hover {
-    transform: translateY(-3px);
-}
-
-.poster-visual {
-    position: relative;
-    aspect-ratio: 2 / 3;
-    flex-shrink: 0;
-}
-
-.poster-visual img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.poster-footer {
-    flex: 1;
-    padding: 12px;
-    background: var(--preto);
-}
-
-.poster-footer h3 {
-    color: var(--branco);
-    font-size: 14px;
-    line-height: 1.4;
-}
-
-.poster-tipo,
-.poster-nota,
-.poster-eps {
-    position: absolute;
-    padding: 5px 7px;
-    border-radius: 4px;
-    background: rgba(0, 0, 0, 0.8);
-    color: var(--branco);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1;
-}
-
-.poster-tipo {
-    top: 8px;
-    left: 8px;
-}
-
-.poster-nota {
-    top: 8px;
-    right: 8px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    color: #ffd166;
-}
-
-.poster-nota svg {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-}
-
-.poster-eps {
-    bottom: 8px;
-    left: 8px;
-}
 
 .mensagem-api {
     grid-column: 1 / -1;
     width: 100%;
     padding: 40px;
-    color: var(--cinza);
+    color: var(--lavanda);
     font-size: 16px;
     text-align: center;
 }
@@ -587,9 +516,9 @@ body > section:last-of-type {
     width: 34px;
     height: 34px;
     padding: 0;
-    border: 1px solid #444;
+    border: 1px solid #594669;
     border-radius: 6px;
-    background: var(--preto);
+    background: var(--roxo-quase-preto);
     color: var(--branco);
     font-size: 26px;
     line-height: 1;
@@ -598,7 +527,7 @@ body > section:last-of-type {
 }
 
 .setas-categoria button:hover:not(:disabled) {
-    background: #333;
+    background: #493956;
 }
 
 .setas-categoria button:disabled {
@@ -755,13 +684,13 @@ body > section:last-of-type {
         max-width: 100%;
         margin-bottom: 0;
 
-        color: var(--cinza);
+        color: var(--lavanda);
         font-size: 16px;
     }
 
     .anime-info span {
         position: static;
-        color: var(--cinza);
+        color: var(--lavanda);
     }
 
     .anime-info span::after {

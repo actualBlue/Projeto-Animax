@@ -25,21 +25,21 @@ body {
     /* Desktop */
 
 body {
-    background-color: var(--cinzafundo);
+    background-color: var(--roxo-fundo);
     
     
 }
 
 :root {
-    --branco: #ffffff;
-    --preto: #0e0e0e;
-    --cinza: #8a8a8a;
-    --cinzaescuro: #292929;
-    --cinzafundo: #181818;
+    --branco: #f7f3ff;
+    --roxo-quase-preto: #21182b;
+    --lavanda: #c1b5cf;
+    --roxo-escuro: #352a40;
+    --roxo-fundo: #241b2e;
 }
 
 .Cabeçalho {
-   background-color: #0e0e0e;
+   background-color: #21182b;
    max-width: 100%;
    padding: 18px 60px;
    
@@ -94,8 +94,8 @@ div.nav-actions {
     width: 360px;
     height: 35px;
 
-    background-color: #1f1f1f;
-    border: 1px solid #2b2b2b;
+    background-color: #30243b;
+    border: 1px solid #493956;
     
     border-radius: 4px;
     padding: 0 8px;
@@ -107,18 +107,18 @@ div.nav-actions {
     background: transparent;
     border: none;
     outline: none;
-    color: white;
+    color: #f7f3ff;
     font-size: 12px;
 }
 
 .search-box input::placeholder {
-    color: var(--cinza);
+    color: var(--lavanda);
 }
 
 .search-box button {
     background: transparent;
     border: none;
-    color: var(--cinza);
+    color: var(--lavanda);
     cursor: pointer;
     font-size: 14px;
     padding: 0;
@@ -135,11 +135,11 @@ div.nav-actions {
 }
 .nav-actions > a > .btn-login {
 
-    background-color: var(--preto);
+    background-color: var(--roxo-quase-preto);
     color: var(--branco);
 
     border-radius: 6px;
-    border: 1px solid var(--cinza);
+    border: 1px solid var(--lavanda);
     height: 34px;
     width: 85px;
 
@@ -148,7 +148,7 @@ div.nav-actions {
 
 .nav-actions > a > .btn-criar {
     background-color: var(--branco);
-    color: var(--preto);
+    color: var(--roxo-quase-preto);
 
     border-radius: 6px;
     
@@ -157,40 +157,206 @@ div.nav-actions {
 
     cursor: pointer;
 }
-div.filtros h4 {
-    padding-top: 8px;
-}
 
-div.filtros {
-    background-color: var(--preto);
-    color: var(--branco);
-    border-bottom: 1px solid var(--branco);
-    border-right: 1px solid var(--branco);
-    border-left: 1px solid var(--branco);
-
+.catalog-header {
     text-align: center;
-    margin: auto;
+    margin: 40px 0 20px;
 
-    width: 700px;
-    height: 80px;
-
-    border-radius: 0px 0px 8px 8px;
+    color: var(--branco);
 }
 
-div.filtros select {
-    background-color: var(--branco);
-    color: var(--preto);
-    
-    height: 20px;
-    margin-top: 10px;
+.filtros {
+    position: relative;
+    width: min(1100px, calc(100% - 48px));
+    margin: 28px auto 36px;
+    padding: 18px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) auto;
+    align-items: end;
+    gap: 12px;
+    background: #241b2e;
+    border: 1px solid #493956;
+    border-radius: 12px;
+}
 
-    border-radius: 3px;
+.filtro-campo {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.filtro-campo label {
+    color: #c1b5cf;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 500;
+}
+
+.filtro-campo select {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 0 30px 0 12px;
+    appearance: none;
+    color: #f7f3ff;
+    background-color: #30243b;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%23a0a0a0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    border: 1px solid #594669;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+
+.filtro-campo select[hidden] {
+    display: none;
+}
+
+.filtro-trigger {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    overflow: hidden;
+    color: #f7f3ff;
+    background: #30243b;
+    border: 1px solid #594669;
+    border-radius: 8px;
+    font-size: 12px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.filtro-trigger:hover,
+.filtro-trigger[aria-expanded="true"] {
+    background: #40314c;
+    border-color: #b09ac8;
+}
+
+.filtro-trigger:focus-visible,
+.filtro-opcao:focus-visible {
+    outline: 2px solid #d9c6f0;
+    outline-offset: 2px;
+}
+
+.filtro-trigger::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-right: 1.5px solid #c1b5cf;
+    border-bottom: 1.5px solid #c1b5cf;
+    transform: rotate(45deg) translateY(-2px);
+}
+
+.filtro-opcoes {
+    position: absolute;
+    z-index: 20;
+    left: var(--filtro-menu-left, 0px);
+    bottom: calc(100% + 14px);
+    width: var(--filtro-menu-width, 180px);
+    max-height: 110px;
+    padding: 6px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 30px;
+    gap: 4px;
+    overflow-y: auto;
+    background: #241b2e;
+    border: 1px solid #594669;
+    border-radius: 8px;
+    box-shadow: 0 8px 22px #0009;
+}
+
+.filtro-opcoes[hidden] {
+    display: none;
+}
+
+.filtro-opcao {
+    min-height: 30px;
+    padding: 5px 9px;
+    color: #f7f3ff;
+    background: #30243b;
+    border: 1px solid #493956;
+    border-radius: 7px;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.filtro-opcao:hover,
+.filtro-opcao[aria-selected="true"] {
+    background: #493956;
+    border-color: #c1b5cf;
+}
+
+.filtro-campo select:hover {
+    background-color: #40314c;
+    border-color: #a88bc6;
+}
+
+.filtro-campo select:focus-visible,
+#limpar-filtros:focus-visible {
+    outline: 2px solid #d9c6f0;
+    outline-offset: 2px;
+}
+
+#limpar-filtros {
+    height: 40px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+    color: #f0e9f7;
+    background: #171717;
+    border: 1px solid #555;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease;
+}
+
+#limpar-filtros::before {
+    content: "↻";
+    font-size: 16px;
+    line-height: 1;
+}
+
+#limpar-filtros:hover {
+    background: #352a40;
+    border-color: #c1b5cf;
+}
+
+.filtros[hidden] {
+    display: none;
 }
 
 .nenhum-anime {
     color: var(--branco);
 
     text-align: center;
+}
+
+#limpar-filtros {
+    color: #f7f3ff;
+    background: linear-gradient(135deg, #493956, #392744);
+    border-color: #765b8c;
+}
+
+#limpar-filtros:hover {
+    color: #241a30;
+    background: linear-gradient(135deg, #d8c5f4, #b99ae8);
+    border-color: #d8c5f4;
 }
 
 .animes {
@@ -211,82 +377,6 @@ div.filtros select {
 
 }
 
-.card-anime {
-    position: relative;
-
-    background-color: var(--preto);
-    border: 1px solid var(--branco);
-    
-    width: 100%;
-    height: 300px;
-    
-    border-radius: 6px;
-    cursor: pointer;
-
-    overflow: hidden;
-
-     transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-}
-
-.card-anime:hover {
-    transform: translateY(-8px) scale(1.03);
-   box-shadow: 0 0 15px rgba(255, 255, 255, 0.35);
-
-}
-
-.card-info #nota { 
-    color: var(--branco);
-    
-}
-
-.card-info h3 {
-    color: var(--branco);
-
-    position: relative;
-    top: -5px;
-}
-
-.card-img {
-    width: 100%;
-    height: 100%;
-
-    object-fit: cover;
-    object-position: center;
-
-    display: block;
-}
-
-.card-info {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-
-    width: 100%;
-    padding: 50px 12px 12px;
-
-    color: var(--branco);
-
-    background: linear-gradient(
-        to top,
-        rgba(0, 0, 0, 0.95),
-        rgba(0, 0, 0, 0.65),
-        transparent
-    );
-}
-
-.card-info #eps {
-    color: var(--branco);
-
-}
-
-.card-detalhes {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    
-    font-size: 15px;
-}
-
 .paginacao {
     display: flex;
     justify-content: center;
@@ -299,7 +389,7 @@ div.filtros select {
 }
 
 .paginacao button {
-    background-color: var(--preto);
+    background-color: var(--roxo-quase-preto);
     color: var(--branco);
 
     border: 1px solid var(--branco);
@@ -320,12 +410,12 @@ div.filtros select {
 
 .paginacao button:hover {
     background-color: var(--branco);
-    color: var(--preto);
+    color: var(--roxo-quase-preto);
 }
 
 #numero-pagina {
     width: 45px;
-    background-color: var(--preto);
+    background-color: var(--roxo-quase-preto);
     color: var(--branco);
     border: 1px solid var(--branco);
     border-radius: 4px;
@@ -430,14 +520,14 @@ div.filtros select {
     color: rgb(255, 255, 255);
 }
 
-div.filtros {
-    width: 299px;
-    height: 130px;
+.filtros {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: calc(100% - 32px);
+    gap: 14px 12px;
 }
 
-div.filtros select {
-    
-    width: 130px;
+#limpar-filtros {
+    width: 100%;
 }
 
 .nenhum-anime {
@@ -450,6 +540,10 @@ div.filtros select {
 /* Celular */
 
 @media (min-width: 769px) and (max-width: 1190px) {
+
+    .filtros {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 
     html,
     body {

@@ -1,6 +1,4 @@
 /* Banner */
-
-
 let animesDestaques = []
 let animeAtual = 0;
 let animeMostradoAgora = null;
@@ -28,26 +26,25 @@ for (let i = dados.data.length - 1; i > 0; i--) {
 }
 
 const bannersTmdb = {};
+let bannersAnilist = {};
+
+try {
+    bannersAnilist = await buscarBannersAnilist(
+        dados.data.map(anime => anime.mal_id)
+    );
+} catch (erro) {
+    console.warn("Failed to load AniList banners:", erro);
+}
 
 await Promise.all(
     dados.data.map(async anime => {
+        if (bannersAnilist[anime.mal_id]) return;
+
         try {
             bannersTmdb[anime.mal_id] =
                 await buscarBannerPorAnime(anime);
         } catch (erro) {
-            console.warn(`Erro no banner de ${anime.title}:`, erro);
-        }
-    })
-);(
-    dados.data.map(async (anime) => {
-        const idTmdb = idsTmdb[anime.mal_id];
-
-        if (!idTmdb) return;
-
-        try {
-            bannersTmdb[anime.mal_id] = await buscarBannerTmdb(idTmdb);
-        } catch (erro) {
-            console.warn(`Erro no banner de ${anime.title}:`, erro);
+            console.warn(`Failed to load banner for ${anime.title}:`, erro);
         }
     })
 );
@@ -66,7 +63,8 @@ await Promise.all(
                 }),
                 
                 descricao: (anime.synopsis || "").replace("[Written by MAL Rewrite]", "").trim(),
-                imagem: bannersTmdb[anime.mal_id]
+                imagem: bannersAnilist[anime.mal_id]
+                    || bannersTmdb[anime.mal_id]
                     || anime.trailer?.images?.maximum_image_url
                     || anime.images.jpg.large_image_url
             };
@@ -76,7 +74,7 @@ await Promise.all(
         setInterval(trocarAnimeDestaques, 10000);
 
     } catch (erro) {
-        console.log("Erro ao carregar animes:", erro);
+    console.log("Failed to load anime:", erro);
     }
     
 }
@@ -129,7 +127,15 @@ const launchList = document.querySelector("#launch-list");
 const ratedList = document.querySelector("#rate-list");
 const parecidosList = document.querySelector("#parecidos-list");
 const fantasyList = document.querySelector("#fantasy-list");
+const actionList = document.querySelector("#action-list");
 
+
+function resolverItemAnime(anime) {
+    if (!anime) return null;
+    if (Array.isArray(anime.entry)) return anime.entry[0] || null;
+    if (anime.entry) return anime.entry;
+    return anime;
+}
 
 function abrirDetalhes(id) {
     window.location.href = `detalhes.html?id=${id}`;
@@ -170,7 +176,7 @@ async function carregarCategoria(url, lista, classeCard, dadosProntos = null) {
             if (listaAnimes.length === 0) {
                 lista.innerHTML = `
                 <p class="mensagem-api">
-                No one recommendation founded
+                No recommendations found.
                 </p>
                 `;
                 return
@@ -178,7 +184,13 @@ async function carregarCategoria(url, lista, classeCard, dadosProntos = null) {
 
         listaAnimes.forEach((anime) => {
 
-            const item = anime.entry ? anime.entry[0] : anime;
+            const item = resolverItemAnime(anime) ?? anime;
+
+            const ehFilme = String(item.type || "").trim().toLowerCase() === "movie";
+
+            const badgeEpisodios = ehFilme ? "" : `
+                <span class="poster-eps">${item.episodes == null ? "-" : Number(item.episodes)} Episodes
+                </span>`;
 
             lista.innerHTML += `
             <div class="${classeCard} poster-card" onclick="abrirDetalhes(${item.mal_id})">
@@ -193,8 +205,7 @@ async function carregarCategoria(url, lista, classeCard, dadosProntos = null) {
                 <span class="poster-nota">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-star preview-icon"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg> ${item.score == null ? "-" : Number(item.score).toFixed(2)}
                 </span>
-                 <span class="poster-eps">${item.episodes == null ? "-" : Number(item.episodes)} Episodes
-                </span>
+                ${badgeEpisodios}
 
             </div>
 
@@ -237,8 +248,8 @@ function esperar(ms) {
     controles.className = `setas-categoria ${posicao}`;
 
     controles.innerHTML = `
-        <button type="button" aria-label="Anteriores" disabled>‹</button>
-        <button type="button" aria-label="Próximos" disabled>›</button>
+        <button type="button" aria-label="Previous" disabled>‹</button>
+        <button type="button" aria-label="Next" disabled>›</button>
     `;
 
     areaTitulo.append(controles);
@@ -251,15 +262,20 @@ function esperar(ms) {
         const dados = await tenraiFetch(url);
 
         const ids = new Set();
+        const animes = [];
 
-        const animes = (dados.data || []).filter(anime => {
-            const item = anime.entry ? anime.entry[0] : anime;
+        (dados.data || []).forEach(anime => {
+            const item = resolverItemAnime(anime);
 
-            if (!item || ids.has(item.mal_id)) return false;
+            if (!item || item.mal_id == null || ids.has(item.mal_id)) return;
 
             ids.add(item.mal_id);
-            return true;
+            animes.push(item);
         });
+
+        if ((dados.data || []).some(item => Array.isArray(item.entry))) {
+            await completarDadosAnimes(animes);
+        }
 
         let pagina = 0;
         let carregando = false;
@@ -355,7 +371,7 @@ proximo.addEventListener("click", () => {
     } catch (erro) {
         lista.innerHTML = `
             <p class="mensagem-api">
-                Não foi possível carregar os animes.
+                Could not load anime. Please try again.
             </p>
         `;
 
@@ -399,6 +415,22 @@ async function carregarTudo() {
     });
 
     await criarNavegacaoCategoria({
+        url: "/anime?genres=1&order_by=score&sort=desc&limit=24",
+        lista: actionList,
+        classeCard: "anime-card-action",
+        cabecalho: ".section-header",
+        quantidade: 5
+    });
+
+    await criarNavegacaoCategoria({
+        url: "/anime?genres=2&order_by=score&sort=desc&limit=24",
+        lista: document.querySelector("#adventure-list"),
+        classeCard: "anime-card-adventure",
+        cabecalho: ".section-header",
+        quantidade: 5
+    });
+
+    await criarNavegacaoCategoria({
         url: "/anime?genres=10&order_by=score&sort=desc&limit=24",
         lista: fantasyList,
         classeCard: "anime-card-fantasy",
@@ -410,6 +442,38 @@ async function carregarTudo() {
         url: "/anime?genres=22&order_by=score&sort=desc&limit=24",
         lista: document.querySelector("#romance-list"),
         classeCard: "anime-card-romance",
+        cabecalho: ".section-header",
+        quantidade: 5
+    });
+
+    await criarNavegacaoCategoria({
+        url: "/anime?genres=4&order_by=score&sort=desc&limit=24",
+        lista: document.querySelector("#comedy-list"),
+        classeCard: "anime-card-comedy",
+        cabecalho: ".section-header",
+        quantidade: 5
+    });
+
+    await criarNavegacaoCategoria({
+        url: "/anime?genres=24&order_by=score&sort=desc&limit=24",
+        lista: document.querySelector("#sci-fi-list"),
+        classeCard: "anime-card-sci-fi",
+        cabecalho: ".section-header",
+        quantidade: 5
+    });
+
+    await criarNavegacaoCategoria({
+        url: "/anime?genres=14&order_by=score&sort=desc&limit=24",
+        lista: document.querySelector("#horror-list"),
+        classeCard: "anime-card-horror",
+        cabecalho: ".section-header",
+        quantidade: 5
+    });
+
+    await criarNavegacaoCategoria({
+        url: "/anime?genres=30&order_by=score&sort=desc&limit=24",
+        lista: document.querySelector("#sports-list"),
+        classeCard: "anime-card-sports",
         cabecalho: ".section-header",
         quantidade: 5
     });

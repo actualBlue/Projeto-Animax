@@ -16,7 +16,7 @@ async function buscarBannerTmdb(idTmdb, tipo = "tv") {
 
     if (!resposta.ok) {
         throw new Error(
-            dados.status_message || `Erro TMDB: ${resposta.status}`
+            dados.status_message || `TMDB error: ${resposta.status}`
         );
     }
 
@@ -51,14 +51,14 @@ async function buscarBannerPorAnime(anime) {
 async function pesquisarCadastroAnimeTmdb(anime) {
     const tipo = anime.type === "Movie" ? "movie" : "tv";
 
-    // Títulos
+    // Titles
     const titulos = [
         anime.title_english,
         anime.title_japanese,
         anime.title
     ].filter(Boolean);
 
-    // Título sem temporada
+    // Title without a season
     const tituloBase = (anime.title_english || anime.title || "")
         .replace(/\s+(?:\d+(?:st|nd|rd|th)\s+)?season\b.*$/i, "")
         .replace(/\s+part\s+\d+.*$/i, "")
@@ -83,7 +83,7 @@ async function pesquisarCadastroAnimeTmdb(anime) {
         );
 
         if (!resposta.ok) {
-            throw new Error(`Erro na busca TMDB: ${resposta.status}`);
+            throw new Error(`TMDB search failed: ${resposta.status}`);
         }
 
         const dados = await resposta.json();
@@ -121,7 +121,7 @@ function carregarDadosTmdb(caminho) {
                     Accept: "application/json"
                 }
             });
-            if (!resposta.ok) throw new Error(`Erro TMDB: ${resposta.status}`);
+            if (!resposta.ok) throw new Error(`TMDB error: ${resposta.status}`);
             return resposta.json();
         })().catch(erro => {
             detalhesTmdbCache.delete(caminho);
@@ -132,6 +132,21 @@ function carregarDadosTmdb(caminho) {
     return detalhesTmdbCache.get(caminho);
 }
 
+function normalizarTitulo(texto) {
+    return (texto || "").normalize("NFKC")
+        .toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+}
+
+function similaridadeTitulo(a, b) {
+    const palavras = texto => new Set((texto || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
+    const A = palavras(a);
+    const B = palavras(b);
+    if (!A.size || !B.size) return 0;
+    let comum = 0;
+    for (const palavra of A) if (B.has(palavra)) comum++;
+    return comum / Math.min(A.size, B.size);
+}
+
 async function buscarImagemEpisodioTmdb(anime, episodio) {
     if (!anime || anime.type === "Movie") return null;
     const cadastro = await buscarCadastroAnimeTmdb(anime);
@@ -139,48 +154,60 @@ async function buscarImagemEpisodioTmdb(anime, episodio) {
 
     const serie = await carregarDadosTmdb(`/tv/${cadastro.id}?language=en-US`);
     const dia = valor => valor ? Date.parse(String(valor).slice(0, 10)) : NaN;
-    const normalizar = texto => (texto || "").normalize("NFKC")
-        .toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-    const dataEp = dia(episodio.aired);
+    const DIA = 86400000;
+    const margem = 2 * DIA;    const tolerancia = 45 * DIA;    const dataEp = dia(episodio.aired);
     const dataAnime = dia(anime.aired?.from);
-    const margem = 2 * 86400000;
 
-    // Temporadas próximas
     const referencia = Number.isFinite(dataEp) ? dataEp : dataAnime;
     if (!Number.isFinite(referencia)) return null;
+
     const temporadas = (serie.seasons || [])
         .filter(temporada => Number.isFinite(dia(temporada.air_date)) &&
-            dia(temporada.air_date) <= referencia + margem)
-        .sort((a, b) => dia(b.air_date) - dia(a.air_date))
-        .slice(0, 3);
+            dia(temporada.air_date) <= referencia + 60 * DIA)
+        .sort((a, b) => Math.abs(dia(a.air_date) - referencia) - Math.abs(dia(b.air_date) - referencia))
+        .slice(0, 4);
 
-    const correspondencias = [];
-    const titulos = [episodio.title, episodio.title_japanese, episodio.title_romanji]
-        .filter(Boolean).map(normalizar);
+    const titulosBrutos = [episodio.title, episodio.title_japanese, episodio.title_romanji].filter(Boolean);
+    const titulos = titulosBrutos.map(normalizarTitulo);
+    const candidatos = [];
 
     for (const temporada of temporadas) {
-        const dados = await carregarDadosTmdb(
-            `/tv/${cadastro.id}/season/${temporada.season_number}?language=en-US`
-        );
+        const dados = await carregarDadosTmdb(`/tv/${cadastro.id}/season/${temporada.season_number}?language=en-US`);
         for (const item of dados.episodes || []) {
             const dataItem = dia(item.air_date);
-            const datasConferem = Number.isFinite(dataEp) &&
-                Number.isFinite(dataItem) && Math.abs(dataEp - dataItem) <= margem;
-            const tituloConfere = titulos.includes(normalizar(item.name));
-            const mesmaEstreia = Number.isFinite(dataAnime) &&
-                Math.abs(dataAnime - dia(temporada.air_date)) <= margem;
+            const delta = Number.isFinite(dataEp) && Number.isFinite(dataItem)
+                ? Math.abs(dataEp - dataItem) : NaN;
+            const nome = normalizarTitulo(item.name);
 
-            // Confere título e data
-            if ((tituloConfere && (!Number.isFinite(dataEp) || datasConferem)) ||
-                (temporada.season_number > 0 && datasConferem && mesmaEstreia &&
-                 item.episode_number === Number(episodio.mal_id))) {
-                correspondencias.push({ ...item, tituloConfere });
+            const exato = titulos.includes(nome);
+            const contido = nome.length >= 8 &&
+                titulos.some(titulo => titulo.length >= 8 && (titulo.includes(nome) || nome.includes(titulo)));
+            const palavras = !exato && !contido &&
+                titulosBrutos.some(titulo => similaridadeTitulo(titulo, item.name) >= 0.6);
+            const numeroConfere = item.episode_number === Number(episodio.mal_id);
+            const dataExata = Number.isFinite(delta) && delta <= margem;
+            const dataProxima = Number.isFinite(delta) && delta <= tolerancia;
+            const mesmaEstreia = Number.isFinite(dataAnime) &&
+                Math.abs(dataAnime - dia(temporada.air_date)) <= tolerancia;
+
+            let pontos = 0;
+            if (exato) pontos += 4;
+            else if (contido || palavras) pontos += 2;
+            if (dataExata) pontos += 3;
+            else if (dataProxima) pontos += 1;
+            if (numeroConfere) pontos += 3;
+            if (mesmaEstreia) pontos += 1;
+
+            if (pontos >= 5 || (exato && !Number.isFinite(dataEp))) {
+                candidatos.push({ ...item, pontos });
             }
         }
     }
 
-    const porTitulo = correspondencias.filter(item => item.tituloConfere);
-    const resultados = porTitulo.length ? porTitulo : correspondencias;
-    if (resultados.length !== 1 || !resultados[0].still_path) return null;
-    return `https://image.tmdb.org/t/p/original${resultados[0].still_path}`;
+    if (!candidatos.length) return null;
+    const maior = Math.max(...candidatos.map(candidato => candidato.pontos));
+    const melhores = candidatos.filter(candidato => candidato.pontos === maior);
+
+    if (melhores.length !== 1 || !melhores[0].still_path) return null;
+    return `https://image.tmdb.org/t/p/original${melhores[0].still_path}`;
 }
