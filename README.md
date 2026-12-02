@@ -1,36 +1,35 @@
-# Projeto Animax
+# Animax Project
 
-Catálogo de animes com busca, filtros e páginas de detalhes.
+An anime catalog featuring search, filters, and detailed anime pages.
 
-**Acesse:** [actualblue.github.io/Projeto-Animax](https://actualblue.github.io/Projeto-Animax/)
+Visit: https://actualblue.github.io/Projeto-Animax
 
-## Recursos
+# Features
 
-- Página inicial com destaques e categorias.
-- Catálogo com busca, filtros por gênero, status, tipo, nota e ano, e opções de ordenação.
-- Detalhes com sinopse, elenco, episódios, avaliações e recomendações.
-- Interface em português e inglês, com paletas de cores selecionáveis.
-- Preferências de idioma e paleta salvas no navegador.
+- Homepage featuring highlighted anime and categories.
+- Anime catalog with search functionality, filters by genre, status, type, rating, and release year, as well as sorting options.
+- Detailed anime pages featuring synopses, cast information, episodes, ratings, and recommendations.
+- Portuguese and English language support, with selectable color themes.
+- Language and theme preferences saved in the browser.
+- User favorites, ratings, and comments are currently under development.
 
-Favoritos, avaliações do usuário e comentários ainda estão em desenvolvimento.
+# Running Locally
 
-## Executar localmente
+This is a static website, so no dependency installation or backend is required. Since the pages retrieve data from external APIs, an internet connection and an HTTP server are required.
 
-O projeto é um site estático: não requer instalação de dependências nem backend. Como as páginas carregam dados de APIs externas, use uma conexão com a internet e sirva os arquivos por HTTP.
-
-Com Python instalado, execute na pasta do projeto:
-
+With Python installed, run the following command from the project directory:
 ```powershell
-py -m http.server 8000
+ py -m http.server 8000
 ```
 
-Depois, abra [http://localhost:8000](http://localhost:8000). Também é possível usar a extensão Live Server do VS Code.
+Then open http://localhost:8000 in your browser.
 
-## Tecnologias e dados
+Alternatively, you can use the Live Server extension in VS Code.
 
-- HTML, CSS e JavaScript sem framework ou etapa de build.
-- API Tenrai para dados de anime.
-- AniList para metadados adicionais.
-- MyMemory para tradução de sinopses para português.
+# Technologies & Data Sources
 
-O idioma e a paleta são guardados no `localStorage`; o cache de dados temporário usa `sessionStorage`.
+- HTML, CSS, and JavaScript (no frameworks or build tools).
+- Tenrai API for anime data.
+- AniList for additional metadata.
+- MyMemory for translating anime synopses into Portuguese.
+- Language and theme preferences are stored using "localStorage", while temporary data caching uses "sessionStorage".
